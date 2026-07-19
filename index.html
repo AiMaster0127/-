@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d0b09" />
+  <title>アールイー｜新潟県三条市本町の居酒屋 R.E.</title>
+  <meta name="description" content="新潟県三条市本町の居酒屋「アールイー（R.E.）」。越後の地酒と、旬の地元食材を炭火で。職人の街・三条の夜を灯す隠れ家。ご予約承ります。" />
+  <meta name="keywords" content="三条市,居酒屋,新潟,本町,アールイー,R.E.,日本酒,地酒,炭火焼き,居酒屋 三条" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="restaurant" />
+  <meta property="og:site_name" content="アールイー R.E." />
+  <meta property="og:title" content="アールイー｜新潟県三条市本町の居酒屋" />
+  <meta property="og:description" content="越後の地酒と、旬の地元食材を炭火で。職人の街・三条の夜を灯す隠れ家。" />
+  <meta property="og:locale" content="ja_JP" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+
+  <!-- ============ Loader ============ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="loader__mark">R.E.</span>
+      <span class="loader__sub">アールイー</span>
+      <span class="loader__bar"><i></i></span>
+    </div>
+  </div>
+
+  <!-- ============ Header ============ -->
+  <header class="header" id="header">
+    <a href="#home" class="brand" aria-label="アールイー トップへ">
+      <span class="brand__mark">R.E.</span>
+      <span class="brand__name">アールイー</span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="メインナビゲーション">
+      <ul class="nav__list">
+        <li><a href="#concept" data-en="Concept">こだわり</a></li>
+        <li><a href="#commitment" data-en="Quality">品質</a></li>
+        <li><a href="#menu" data-en="Menu">お品書き</a></li>
+        <li><a href="#gallery" data-en="Gallery">店内</a></li>
+        <li><a href="#access" data-en="Access">店舗情報</a></li>
+      </ul>
+      <a href="tel:0256000000" class="nav__tel">
+        <span class="nav__tel-label">ご予約</span>
+        <span class="nav__tel-num">0256-00-0000</span>
+      </a>
+    </nav>
+
+    <button class="burger" id="burger" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- ============ Hero ============ -->
+  <section class="hero" id="home">
+    <div class="hero__media" data-parallax="0.25">
+      <div class="hero__img" data-src="https://images.unsplash.com/photo-1554797589-7241bb691973?auto=format&fit=crop&w=1920&q=80" role="img" aria-label="三条市本町の居酒屋アールイーの夜の外観イメージ"></div>
+      <div class="hero__scrim"></div>
+      <div class="hero__grain" aria-hidden="true"></div>
+    </div>
+
+    <div class="hero__vertical" aria-hidden="true">新潟県三条市本町 ・ 越後の地酒と炭火</div>
+
+    <div class="hero__content">
+      <p class="hero__eyebrow reveal" data-reveal>SANJO · NIIGATA IZAKAYA</p>
+      <h1 class="hero__title">
+        <span class="line"><span class="reveal" data-reveal>今宵、本町の</span></span>
+        <span class="line"><span class="reveal" data-reveal data-delay="120">隠れ家で。</span></span>
+      </h1>
+      <p class="hero__lead reveal" data-reveal data-delay="260">
+        鍛冶の街・三条の夜に、旨いを灯す。<br />
+        越後の地酒と、旬の地元食材を炭火で。
+      </p>
+      <div class="hero__actions reveal" data-reveal data-delay="380">
+        <a href="#menu" class="btn btn--gold">お品書きを見る</a>
+        <a href="#access" class="btn btn--ghost">アクセス・ご予約</a>
+      </div>
+    </div>
+
+    <a href="#concept" class="hero__scroll" aria-label="下へスクロール">
+      <span>SCROLL</span>
+      <i></i>
+    </a>
+  </section>
+
+  <!-- ============ Marquee ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>越後の地酒</span><em>◆</em><span>炭火焼き</span><em>◆</em><span>旬の地魚</span><em>◆</em><span>三条本町</span><em>◆</em>
+      <span>越後の地酒</span><em>◆</em><span>炭火焼き</span><em>◆</em><span>旬の地魚</span><em>◆</em><span>三条本町</span><em>◆</em>
+    </div>
+  </div>
+
+  <!-- ============ Concept ============ -->
+  <section class="concept" id="concept">
+    <div class="concept__grid">
+      <div class="concept__text">
+        <header class="sec-head" data-reveal>
+          <span class="sec-head__en">Concept</span>
+          <h2 class="sec-head__ja">この一杯に、<br class="sp-br" />三条の夜を。</h2>
+        </header>
+        <p data-reveal data-delay="120">
+          刃物と金物の街として知られる三条・本町。
+          その路地の奥に、ぽつりと灯る提灯がひとつ。
+          「アールイー」は、地元で育まれた旬の恵みと、
+          越後が誇る銘酒を心ゆくまで味わっていただく、大人の隠れ家です。
+        </p>
+        <p data-reveal data-delay="200">
+          カウンターの向こうで揺れる炭火の赤。
+          手仕事の器に盛られた、その日いちばんの食材。
+          肩の力を抜いて、ゆっくりと。
+          今日という一日の締めくくりに、静かで満ちた時間をどうぞ。
+        </p>
+        <div class="concept__sign" data-reveal data-delay="280">
+          <span class="concept__sign-name">R.E.</span>
+          <span class="concept__sign-role">店主 敬白</span>
+        </div>
+      </div>
+
+      <div class="concept__visual">
+        <figure class="ph ph--tall" data-reveal>
+          <img class="ph__img" data-src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80" alt="炭火のあたたかい灯りが揺れる、アールイーの店内カウンター" loading="lazy" />
+        </figure>
+        <figure class="ph ph--float" data-reveal data-delay="160" data-parallax="0.12">
+          <img class="ph__img" data-src="https://images.unsplash.com/photo-1535007813616-79dc02ba4021?auto=format&fit=crop&w=700&q=80" alt="越後の地酒を注ぐ様子" loading="lazy" />
+        </figure>
+        <span class="concept__stamp" aria-hidden="true">灯</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Commitment ============ -->
+  <section class="commitment" id="commitment">
+    <header class="sec-head sec-head--center" data-reveal>
+      <span class="sec-head__en">Our Quality</span>
+      <h2 class="sec-head__ja">四つの、こだわり。</h2>
+    </header>
+
+    <div class="cards">
+      <article class="card" data-reveal>
+        <span class="card__no">01</span>
+        <h3 class="card__title">越後の地酒</h3>
+        <p class="card__lead">Local Sake</p>
+        <p class="card__body">新潟県内の蔵元から厳選した日本酒を常時20種以上。淡麗辛口から旨口まで、料理に寄り添う一杯をご提案します。</p>
+      </article>
+      <article class="card" data-reveal data-delay="100">
+        <span class="card__no">02</span>
+        <h3 class="card__title">旬の地元食材</h3>
+        <p class="card__lead">Seasonal &amp; Local</p>
+        <p class="card__body">三条・燕、そして日本海の恵み。朝獲れの地魚や地場野菜など、その季節いちばんの素材だけを仕入れます。</p>
+      </article>
+      <article class="card" data-reveal data-delay="200">
+        <span class="card__no">03</span>
+        <h3 class="card__title">炭火の一手間</h3>
+        <p class="card__lead">Charcoal Grill</p>
+        <p class="card__body">紀州備長炭で、素材の芯まで香ばしく。串も焼き物も、火入れの瞬間を見極めた一皿でお出しします。</p>
+      </article>
+      <article class="card" data-reveal data-delay="300">
+        <span class="card__no">04</span>
+        <h3 class="card__title">職人の器</h3>
+        <p class="card__lead">Craftsmanship</p>
+        <p class="card__body">鍛冶の街・三条ならでは。地元の作り手による器と道具で、料理そのものの美しさを引き立てます。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ Menu ============ -->
+  <section class="menu" id="menu">
+    <header class="sec-head sec-head--center" data-reveal>
+      <span class="sec-head__en">Menu</span>
+      <h2 class="sec-head__ja">お品書き</h2>
+      <p class="sec-head__note" data-reveal data-delay="120">※ 価格はすべて税込。仕入れにより内容は変わります。旬のおすすめは黒板にて。</p>
+    </header>
+
+    <div class="menu__grid">
+      <article class="dish" data-reveal>
+        <div class="dish__media"><img class="ph__img" data-src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=800&q=80" alt="本日の地魚 お造り盛り合わせ" loading="lazy" /></div>
+        <div class="dish__body">
+          <div class="dish__row"><h3>本日の地魚 お造り</h3><span class="dish__price">¥1,480</span></div>
+          <p class="dish__desc">日本海から届く旬の地魚を、五種盛りで。</p>
+          <span class="dish__tag">人気</span>
+        </div>
+      </article>
+
+      <article class="dish" data-reveal data-delay="80">
+        <div class="dish__media"><img class="ph__img" data-src="https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?auto=format&fit=crop&w=800&q=80" alt="炭火焼き 串盛り合わせ" loading="lazy" /></div>
+        <div class="dish__body">
+          <div class="dish__row"><h3>炭火 串盛り合わせ</h3><span class="dish__price">¥1,180</span></div>
+          <p class="dish__desc">備長炭で焼き上げる、おまかせ五本。</p>
+          <span class="dish__tag">名物</span>
+        </div>
+      </article>
+
+      <article class="dish" data-reveal data-delay="160">
+        <div class="dish__media"><img class="ph__img" data-src="https://images.unsplash.com/photo-1553163147-622ab57be1c7?auto=format&fit=crop&w=800&q=80" alt="のどぐろの塩焼き" loading="lazy" /></div>
+        <div class="dish__body">
+          <div class="dish__row"><h3>のどぐろ 塩焼き</h3><span class="dish__price">時価</span></div>
+          <p class="dish__desc">越後を代表する高級魚を、シンプルに塩で。</p>
+          <span class="dish__tag">季節</span>
+        </div>
+      </article>
+
+      <article class="dish" data-reveal data-delay="40">
+        <div class="dish__media"><img class="ph__img" data-src="https://images.unsplash.com/photo-1604909052743-94e838986d24?auto=format&fit=crop&w=800&q=80" alt="新潟名物 タレかつ" loading="lazy" /></div>
+        <div class="dish__body">
+          <div class="dish__row"><h3>三条系 タレかつ</h3><span class="dish__price">¥980</span></div>
+          <p class="dish__desc">甘辛だれをくぐらせた、地元の定番。</p>
+          <span class="dish__tag">名物</span>
+        </div>
+      </article>
+
+      <article class="dish" data-reveal data-delay="120">
+        <div class="dish__media"><img class="ph__img" data-src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80" alt="季節の土鍋炊き込みごはん" loading="lazy" /></div>
+        <div class="dish__body">
+          <div class="dish__row"><h3>土鍋 炊き込みごはん</h3><span class="dish__price">¥880</span></div>
+          <p class="dish__desc">新潟産コシヒカリを、旬の具材とともに。</p>
+          <span class="dish__tag">〆</span>
+        </div>
+      </article>
+
+      <article class="dish" data-reveal data-delay="200">
+        <div class="dish__media"><img class="ph__img" data-src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80" alt="利き酒 三種セット" loading="lazy" /></div>
+        <div class="dish__body">
+          <div class="dish__row"><h3>越後 利き酒 三種</h3><span class="dish__price">¥1,200</span></div>
+          <p class="dish__desc">店主おすすめの地酒を、飲みくらべで。</p>
+          <span class="dish__tag">酒</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="menu__cta" data-reveal>
+      <p>宴会・ご宴席のコースは <strong>3,800円〜</strong>（飲み放題付）。<br class="sp-br" />人数・ご予算に合わせてご用意いたします。</p>
+      <a href="#access" class="btn btn--gold">コース・ご予約の相談</a>
+    </div>
+  </section>
+
+  <!-- ============ Gallery ============ -->
+  <section class="gallery" id="gallery">
+    <header class="sec-head sec-head--center" data-reveal>
+      <span class="sec-head__en">Gallery</span>
+      <h2 class="sec-head__ja">店内の、あかり。</h2>
+    </header>
+
+    <div class="gallery__grid">
+      <figure class="gcell gcell--a" data-reveal data-parallax="0.06"><img class="ph__img" data-src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1000&q=80" alt="落ち着いた照明のテーブル席" loading="lazy" /></figure>
+      <figure class="gcell gcell--b" data-reveal data-delay="80" data-parallax="0.1"><img class="ph__img" data-src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" alt="旬の料理が並ぶカウンター" loading="lazy" /></figure>
+      <figure class="gcell gcell--c" data-reveal data-delay="160" data-parallax="0.08"><img class="ph__img" data-src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=800&q=80" alt="炭火で焼き上げる料理" loading="lazy" /></figure>
+      <figure class="gcell gcell--d" data-reveal data-delay="120" data-parallax="0.12"><img class="ph__img" data-src="https://images.unsplash.com/photo-1524777313884-b6b4a3b1e0c6?auto=format&fit=crop&w=800&q=80" alt="日本酒のグラスと提灯の灯り" loading="lazy" /></figure>
+      <figure class="gcell gcell--e" data-reveal data-delay="200" data-parallax="0.05"><img class="ph__img" data-src="https://images.unsplash.com/photo-1590846406792-0adc7f938f1d?auto=format&fit=crop&w=1000&q=80" alt="賑わう夜の店内" loading="lazy" /></figure>
+    </div>
+  </section>
+
+  <!-- ============ Access ============ -->
+  <section class="access" id="access">
+    <div class="access__grid">
+      <div class="access__info">
+        <header class="sec-head" data-reveal>
+          <span class="sec-head__en">Access &amp; Info</span>
+          <h2 class="sec-head__ja">店舗情報</h2>
+        </header>
+
+        <dl class="info" data-reveal data-delay="100">
+          <div class="info__row">
+            <dt>店名</dt>
+            <dd>アールイー（R.E.）</dd>
+          </div>
+          <div class="info__row">
+            <dt>住所</dt>
+            <dd>〒955-0072<br />新潟県三条市本町◯丁目◯-◯<br /><small>※ 実際の住所に差し替えてください</small></dd>
+          </div>
+          <div class="info__row">
+            <dt>電話</dt>
+            <dd><a href="tel:0256000000">0256-00-0000</a></dd>
+          </div>
+          <div class="info__row">
+            <dt>営業時間</dt>
+            <dd>17:00 – 24:00<br /><small>（L.O. 23:30 / ドリンクL.O. 23:45）</small></dd>
+          </div>
+          <div class="info__row">
+            <dt>定休日</dt>
+            <dd>日曜日・第2月曜日</dd>
+          </div>
+          <div class="info__row">
+            <dt>席数</dt>
+            <dd>カウンター8席 / テーブル・個室 計24席</dd>
+          </div>
+          <div class="info__row">
+            <dt>お支払い</dt>
+            <dd>現金 / 各種カード / QR決済</dd>
+          </div>
+        </dl>
+
+        <div class="access__actions" data-reveal data-delay="200">
+          <a href="tel:0256000000" class="btn btn--gold">電話で予約する</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=新潟県三条市本町" target="_blank" rel="noopener" class="btn btn--ghost">地図で見る</a>
+        </div>
+      </div>
+
+      <div class="access__map" data-reveal data-delay="120">
+        <div class="map-frame">
+          <iframe
+            title="アールイーの地図（新潟県三条市本町 周辺）"
+            src="https://maps.google.com/maps?q=%E6%96%B0%E6%BD%9F%E7%9C%8C%E4%B8%89%E6%9D%A1%E5%B8%82%E6%9C%AC%E7%94%BA&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <p class="access__map-note">JR「北三条駅」より徒歩圏内。専用駐車場のご案内はお電話にて。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Reserve CTA ============ -->
+  <section class="cta" id="reserve">
+    <div class="cta__inner" data-reveal>
+      <p class="cta__en">Reservation</p>
+      <h2 class="cta__ja">今宵の一席、<br class="sp-br" />お待ちしております。</h2>
+      <p class="cta__lead">ご予約・お問い合わせはお電話にて承ります。<br />当日のお席状況もお気軽にご相談ください。</p>
+      <a href="tel:0256000000" class="cta__tel">0256-00-0000</a>
+      <p class="cta__hours">受付 15:00 – 23:00</p>
+    </div>
+  </section>
+
+  <!-- ============ Footer ============ -->
+  <footer class="footer">
+    <div class="footer__brand">
+      <span class="footer__mark">R.E.</span>
+      <span class="footer__name">アールイー</span>
+      <p class="footer__tag">新潟県三条市本町の居酒屋</p>
+    </div>
+    <nav class="footer__nav" aria-label="フッターナビゲーション">
+      <a href="#concept">こだわり</a>
+      <a href="#menu">お品書き</a>
+      <a href="#gallery">店内</a>
+      <a href="#access">店舗情報</a>
+      <a href="#reserve">ご予約</a>
+    </nav>
+    <p class="footer__copy">© <span id="year"></span> IZAKAYA R.E. All Rights Reserved.</p>
+  </footer>
+
+  <a href="#home" class="totop" id="totop" aria-label="トップへ戻る">↑</a>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
