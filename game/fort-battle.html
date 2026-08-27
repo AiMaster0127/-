@@ -456,14 +456,31 @@ function updateStorm(dt) {
 // ============================================================
 //  INPUT
 // ============================================================
+// Map physical key codes -> logical actions (IME / layout independent)
+function moveAction(code) {
+  if (code === 'KeyW' || code === 'ArrowUp') return 'up';
+  if (code === 'KeyS' || code === 'ArrowDown') return 'down';
+  if (code === 'KeyA' || code === 'ArrowLeft') return 'left';
+  if (code === 'KeyD' || code === 'ArrowRight') return 'right';
+  if (code === 'ShiftLeft' || code === 'ShiftRight') return 'dash';
+  return null;
+}
 window.addEventListener('keydown', e => {
-  keys[e.key.toLowerCase()] = true;
+  const code = e.code;
+  const mv = moveAction(code);
+  if (mv) keys[mv] = true;
   if (state !== 'playing') return;
-  if (e.key === ' ') { e.preventDefault(); tryBuild(); }
-  if (e.key === 'r' || e.key === 'R') reload();
-  if (['1', '2', '3', '4', '5'].includes(e.key)) switchWeapon(+e.key - 1);
+  if (code === 'Space') { e.preventDefault(); tryBuild(); }
+  if (code === 'KeyR') reload();
+  const m = /^Digit([1-5])$/.exec(code);
+  if (m) switchWeapon(+m[1] - 1);
+  // prevent arrow keys / space from scrolling the page
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) e.preventDefault();
 });
-window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+window.addEventListener('keyup', e => {
+  const mv = moveAction(e.code);
+  if (mv) keys[mv] = false;
+});
 
 canvas.addEventListener('mousemove', e => {
   const rect = canvas.getBoundingClientRect();
@@ -549,12 +566,12 @@ function tryBuild() {
 // ============================================================
 function updatePlayer(dt) {
   let dx = 0, dy = 0;
-  if (keys['w'] || keys['arrowup']) dy -= 1;
-  if (keys['s'] || keys['arrowdown']) dy += 1;
-  if (keys['a'] || keys['arrowleft']) dx -= 1;
-  if (keys['d'] || keys['arrowright']) dx += 1;
+  if (keys['up']) dy -= 1;
+  if (keys['down']) dy += 1;
+  if (keys['left']) dx -= 1;
+  if (keys['right']) dx += 1;
   const len = Math.hypot(dx, dy) || 1;
-  let sp = player.speed * (keys['shift'] ? 1.6 : 1);
+  let sp = player.speed * (keys['dash'] ? 1.6 : 1);
   const nx = player.x + (dx / len) * sp * (dt / 16.6);
   const ny = player.y + (dy / len) * sp * (dt / 16.6);
   if (!collidesWall(nx, player.y, player.r)) player.x = clamp(nx, player.r, WORLD - player.r);
