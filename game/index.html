@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FORT BATTLE - バトルロイヤル</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div id="stats-bar">
+        <div class="bars">
+          <div class="bar-wrap">
+            <div class="bar-label">HP</div>
+            <div class="bar"><div id="hp-fill" class="fill hp"></div></div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-label">SHIELD</div>
+            <div class="bar"><div id="shield-fill" class="fill shield"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="top-info">
+        <div class="info-box"><span class="big" id="alive-count">100</span><span class="small">生存</span></div>
+        <div class="info-box kills"><span class="big" id="kill-count">0</span><span class="small">キル</span></div>
+        <div class="info-box storm"><span class="big" id="storm-timer">--</span><span class="small">ストーム</span></div>
+      </div>
+
+      <div id="materials">
+        <div class="mat wood"><span class="mat-icon">🪵</span><span id="mat-count">0</span></div>
+      </div>
+
+      <div id="inventory"></div>
+
+      <div id="minimap-wrap">
+        <canvas id="minimap"></canvas>
+      </div>
+
+      <div id="storm-warning" class="hidden">⚠️ ストームの外にいます！</div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen">
+      <div class="menu">
+        <h1 class="logo">FORT<span>BATTLE</span></h1>
+        <p class="tagline">最後の1人になれ。建てて、撃って、生き残れ。</p>
+        <button id="start-btn" class="btn-primary">▶ ゲーム開始</button>
+        <div class="controls-help">
+          <h3>操作方法</h3>
+          <ul>
+            <li><b>WASD / 矢印</b> … 移動</li>
+            <li><b>マウス</b> … 照準</li>
+            <li><b>左クリック</b> … 射撃</li>
+            <li><b>スペース / 右クリック</b> … 壁を建築</li>
+            <li><b>1〜3</b> … 武器切替</li>
+            <li><b>R</b> … リロード</li>
+            <li><b>Shift</b> … ダッシュ</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="hidden">
+      <div class="menu">
+        <h1 id="end-title">VICTORY ROYALE</h1>
+        <p id="end-sub"></p>
+        <div class="end-stats">
+          <div><span id="end-kills">0</span><small>キル</small></div>
+          <div><span id="end-place">#--</span><small>順位</small></div>
+          <div><span id="end-time">0:00</span><small>生存時間</small></div>
+        </div>
+        <button id="restart-btn" class="btn-primary">▶ もう一度</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
