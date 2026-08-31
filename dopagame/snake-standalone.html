@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<title>ドパゲーム Snake</title>
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTMxYzMxIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA3MGExMiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjYmcpIi8+CiAgPGcgZmlsbD0iIzNkZGM5NyI+CiAgICA8cmVjdCB4PSI4IiAgeT0iMzgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjQiLz4KICAgIDxyZWN0IHg9IjIyIiB5PSIzOCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iNCIvPgogICAgPHJlY3QgeD0iMzYiIHk9IjM4IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSI0Ii8+CiAgICA8cmVjdCB4PSIzNiIgeT0iMjQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjQiLz4KICA8L2c+CiAgPHJlY3QgeD0iMzYiIHk9IjEwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSI0IiBmaWxsPSIjOGFmZmMxIi8+CiAgPGNpcmNsZSBjeD0iNDAiIGN5PSIxNSIgcj0iMS42IiBmaWxsPSIjMDgxMjFhIi8+CiAgPGNpcmNsZSBjeD0iNDQuNSIgY3k9IjE1IiByPSIxLjYiIGZpbGw9IiMwODEyMWEiLz4KICA8Y2lyY2xlIGN4PSIxNCIgY3k9IjE4IiByPSI1IiBmaWxsPSIjZmY0ZDZkIi8+CiAgPGNpcmNsZSBjeD0iMTIuNSIgY3k9IjE2LjUiIHI9IjEuNiIgZmlsbD0iI2ZmYTNiNCIvPgogIDxjaXJjbGUgY3g9IjI0IiBjeT0iMTYiIHI9IjMuNiIgZmlsbD0iI2E3OGJmYSIvPgo8L3N2Zz4K">
+<style>
+/*!
+ * ドパゲーム シェル: shell.css
+ * 9:16 のステージを中央に固定し、その上に HUD と各画面を重ねる。
+ * サイズ指定はステージ幅（--stage-w、JS が更新）基準なので、
+ * スマホでも PC でも見た目の比率が完全に一致する。
+ */
+
+:root {
+  --bg: #05070d;
+  --ink: #eaf2ff;
+  --muted: #8ea3c4;
+  --accent: #3ddc97;
+  --accent-2: #a78bfa;
+  --danger: #ff4d6d;
+  --gold: #ffd166;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #131c31 0%, #05070d 60%),
+    var(--bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* 9:16 のステージ。縦画面ファースト、PC ではレターボックス表示 */
+.stage {
+  --stage-w: 360px;
+  --u: calc(var(--stage-w) / 100);
+  position: relative;
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
+  max-width: 520px;
+  max-height: calc(520px * 16 / 9);
+  overflow: hidden;
+  border-radius: min(18px, 4vw);
+  background: #070a12;
+  box-shadow: 0 0 0 1px rgba(120, 160, 220, 0.12), 0 30px 80px rgba(0, 0, 0, 0.6);
+  touch-action: none;
+  cursor: pointer;
+}
+
+@supports not (height: 100dvh) {
+  .stage { width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9)); }
+}
+
+canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------------- HUD ---------------- */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 5;            /* ミュートボタンは各画面より前に置いて常に押せるようにする */
+  pointer-events: none;
+  padding: calc(var(--u) * 3.5) calc(var(--u) * 4);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.5);
+}
+
+.hud-top { display: flex; align-items: flex-start; justify-content: space-between; }
+
+/* タイトル/ゲームオーバー表示中はスコア類を隠す（ミュートボタンだけ残す） */
+.hud-score, .hud-best, .grav { transition: opacity .18s ease; }
+.stage.overlay-on .hud-score,
+.stage.overlay-on .hud-best,
+.stage.overlay-on .grav { opacity: 0; }
+
+.hud-label {
+  display: block;
+  font-size: calc(var(--u) * 2.6);
+  letter-spacing: .22em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.hud-value {
+  display: block;
+  font-size: calc(var(--u) * 9);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 2) rgba(0, 0, 0, .6);
+}
+
+.hud-value.pop { animation: pop .22s ease-out; }
+@keyframes pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.28); color: var(--accent); }
+  100% { transform: scale(1); }
+}
+
+.hud-right { display: flex; align-items: center; gap: calc(var(--u) * 2.5); }
+.hud-best { text-align: right; }
+.hud-best-value {
+  font-size: calc(var(--u) * 4.2);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  opacity: .85;
+}
+
+.icon-btn {
+  pointer-events: auto;
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 11);
+  border-radius: 50%;
+  border: 1px solid rgba(150, 180, 230, .22);
+  background: rgba(12, 20, 36, .7);
+  color: var(--ink);
+  padding: calc(var(--u) * 2.6);
+  line-height: 0;
+  cursor: pointer;
+}
+.icon-btn.off { opacity: .5; }
+
+/* 重力ゲージ */
+.grav {
+  align-self: center;
+  width: calc(var(--u) * 46);
+  opacity: 0;
+  transform: translateY(calc(var(--u) * -1.5));
+  transition: opacity .18s ease, transform .18s ease;
+}
+.grav.on { opacity: 1; transform: none; }
+.grav-label {
+  display: block;
+  text-align: center;
+  font-size: calc(var(--u) * 2.9);
+  font-weight: 900;
+  letter-spacing: .18em;
+  color: #ddd2ff;
+  text-shadow: 0 0 calc(var(--u) * 2) rgba(167, 139, 250, .9);
+  animation: gravblink .7s steps(2, end) infinite;
+}
+@keyframes gravblink { 50% { opacity: .55; } }
+.grav-track {
+  margin-top: calc(var(--u) * 1);
+  height: calc(var(--u) * 1.6);
+  border-radius: 999px;
+  background: rgba(167, 139, 250, .22);
+  overflow: hidden;
+}
+.grav-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #a78bfa, #e9d5ff);
+}
+
+/* ---------------- 画面（タイトル / ポーズ / ゲームオーバー） ---------------- */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: calc(var(--u) * 7);
+  gap: calc(var(--u) * 2);
+  background: rgba(5, 8, 16, .66);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+.screen.show { display: flex; animation: fadein .22s ease-out both; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.brand {
+  font-size: calc(var(--u) * 4);
+  font-weight: 900;
+  letter-spacing: .3em;
+  color: var(--muted);
+}
+.game-title {
+  margin: calc(var(--u) * 1) 0 0;
+  font-size: calc(var(--u) * 15);
+  font-weight: 900;
+  letter-spacing: .06em;
+  line-height: 1;
+  background: linear-gradient(180deg, #ffffff, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(61, 220, 151, .35));
+}
+.seed-line {
+  font-size: calc(var(--u) * 3);
+  color: var(--muted);
+  letter-spacing: .12em;
+}
+.seed-line b { color: var(--accent-2); font-weight: 800; }
+
+.hint {
+  margin: 0;
+  font-size: calc(var(--u) * 3);
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.stat-row {
+  display: flex;
+  gap: calc(var(--u) * 5);
+  font-size: calc(var(--u) * 3.2);
+  color: var(--muted);
+}
+.stat-row b { color: var(--ink); font-weight: 800; }
+
+.btn {
+  pointer-events: auto;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform .08s ease, filter .15s ease;
+}
+.btn:active { transform: scale(.96); }
+.btn-primary {
+  margin-top: calc(var(--u) * 2);
+  padding: calc(var(--u) * 4) calc(var(--u) * 12);
+  font-size: calc(var(--u) * 5);
+  color: #05130d;
+  background: linear-gradient(180deg, #7cf7bd, var(--accent));
+  box-shadow: 0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(61, 220, 151, .35);
+}
+.btn-ghost {
+  padding: calc(var(--u) * 2.6) calc(var(--u) * 6);
+  font-size: calc(var(--u) * 3.2);
+  color: var(--ink);
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(160, 190, 235, .25);
+}
+.btn-ghost.done { background: rgba(61, 220, 151, .18); border-color: var(--accent); color: var(--accent); }
+
+.pause-title {
+  font-size: calc(var(--u) * 12);
+  font-weight: 900;
+  letter-spacing: .2em;
+}
+
+/* ---------------- ゲームオーバー: スコアを主役に ---------------- */
+
+.screen-over { background: rgba(4, 6, 12, .82); justify-content: center; }
+.over-card { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.2); width: 100%; }
+
+.over-label {
+  font-size: calc(var(--u) * 3.6);
+  font-weight: 800;
+  letter-spacing: .42em;
+  text-indent: .42em;
+  color: var(--muted);
+}
+
+/* 動画のオチで映えるデカスコア */
+.over-score {
+  font-size: calc(var(--u) * 38);
+  line-height: .92;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+  background: linear-gradient(180deg, #ffffff 30%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(61, 220, 151, .45));
+}
+.over-score.hit { animation: hit .4s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes hit {
+  0% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.over-badge {
+  display: none;
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 4);
+  border-radius: 999px;
+  font-size: calc(var(--u) * 3.4);
+  font-weight: 900;
+  letter-spacing: .16em;
+  color: #2a1a00;
+  background: linear-gradient(180deg, #ffe9a8, var(--gold));
+  box-shadow: 0 0 calc(var(--u) * 5) rgba(255, 209, 102, .55);
+}
+.over-badge.show { display: block; animation: badge .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes badge {
+  from { transform: scale(.4) rotate(-8deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.over-stats {
+  margin-top: calc(var(--u) * 2);
+  width: 100%;
+  max-width: calc(var(--u) * 74);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1);
+}
+.over-stats .stat {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(var(--u) * 3.2);
+  color: var(--muted);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2.5);
+  border-radius: calc(var(--u) * 2);
+  background: rgba(255, 255, 255, .04);
+}
+.over-stats .stat b { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.share {
+  margin-top: calc(var(--u) * 2.5);
+  width: 100%;
+  max-width: calc(var(--u) * 80);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+}
+.share-text {
+  width: 100%;
+  padding: calc(var(--u) * 2.6);
+  border-radius: calc(var(--u) * 2.5);
+  border: 1px dashed rgba(160, 190, 235, .3);
+  background: rgba(255, 255, 255, .05);
+  font-size: calc(var(--u) * 3.1);
+  line-height: 1.5;
+  white-space: pre-line;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.btn-retry { margin-top: calc(var(--u) * 3); }
+
+/* 演出を控えたいユーザー向け */
+@media (prefers-reduced-motion: reduce) {
+  .hud-value.pop, .over-score.hit, .over-badge.show, .grav-label, .screen.show { animation: none; }
+}
+
+/* 横向きの PC ではステージの周りに軽い枠を出す */
+@media (min-width: 900px) {
+  .stage { box-shadow: 0 0 0 1px rgba(120, 160, 220, .18), 0 40px 120px rgba(0, 0, 0, .75); }
+}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="stage" id="stage">
+    <canvas id="game"></canvas>
+  </div>
+</div>
+<script>
+/* ===== shell/rng.js ===== */
+/*!
+ * ドパゲーム シェル: rng.js
+ * 決定論的な擬似乱数（mulberry32）と「デイリーシード」ユーティリティ。
+ * 同じシードなら誰がどの端末でやっても同じ数列になる。
+ */
+(function (global) {
+  'use strict';
+  var Dopa = global.Dopa || (global.Dopa = {});
+
+  /** 文字列 -> 32bit シード（xmur3） */
+  function hashSeed(str) {
+    var h = 1779033703 ^ str.length;
+    for (var i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return function () {
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      h ^= h >>> 16;
+      return h >>> 0;
+    };
+  }
+
+  /** 32bit シード -> 乱数生成器（mulberry32） */
+  function mulberry32(a) {
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /**
+   * シード文字列から乱数オブジェクトを作る。
+   * salt を変えると同じ日付でも独立した数列になる（座標用/種類用など）。
+   */
+  function create(seedStr, salt) {
+    var seeder = hashSeed(String(seedStr) + '|' + (salt || ''));
+    var next = mulberry32(seeder());
+    return {
+      seed: String(seedStr),
+      /** 0 <= x < 1 */
+      next: next,
+      /** 0 <= n < max の整数 */
+      int: function (max) { return Math.floor(next() * max); },
+      /** min <= x < max の実数 */
+      range: function (min, max) { return min + next() * (max - min); },
+      /** 配列からひとつ */
+      pick: function (arr) { return arr[Math.floor(next() * arr.length)]; },
+      /** p の確率で true */
+      chance: function (p) { return next() < p; }
+    };
+  }
+
+  /** ローカル日付の YYYY-MM-DD */
+  function dateKey(d) {
+    d = d || new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  /** 共有テキスト用の M/D */
+  function shortDate(d) {
+    d = d || new Date();
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+
+  Dopa.rng = {
+    create: create,
+    dateKey: dateKey,
+    shortDate: shortDate,
+    mulberry32: mulberry32
+  };
+})(window);
+
+/* ===== shell/storage.js ===== */
+/*!
+ * ドパゲーム シェル: storage.js
+ * localStorage の薄いラッパ（プライベートモード等で例外が出ても落ちない）。
+ * キーは "dopa.<game>.<name>" で名前空間を切る。
+ */
+(function (global) {
+  'use strict';
+  var Dopa = global.Dopa || (global.Dopa = {});
+  var PREFIX = 'dopa.';
+  var mem = {}; // localStorage が使えない環境のフォールバック
+
+  function available() {
+    try {
+      var k = PREFIX + '__t';
+      global.localStorage.setItem(k, '1');
+      global.localStorage.removeItem(k);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  var ok = available();
+
+  function get(key, fallback) {
+    var full = PREFIX + key;
+    try {
+      var raw = ok ? global.localStorage.getItem(full) : mem[full];
+      if (raw == null) return fallback;
+      return JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function set(key, value) {
+    var full = PREFIX + key;
+    var raw = JSON.stringify(value);
+    try {
+      if (ok) global.localStorage.setItem(full, raw);
+      else mem[full] = raw;
+    } catch (e) {
+      mem[full] = raw;
+    }
+    return value;
+  }
+
+  /** 既存値より大きければ更新。更新したら true を返す（＝自己ベスト更新） */
+  function setMax(key, value) {
+    var cur = get(key, 0);
+    if (typeof cur !== 'number' || value > cur) {
+      set(key, value);
+      return true;
+    }
+    return false;
+  }
+
+  Dopa.storage = {
+    enabled: ok,
+    get: get,
+    set: set,
+    setMax: setMax,
+    /** ゲームIDごとのビュー */
+    scope: function (gameId) {
+      return {
+        get: function (k, f) { return get(gameId + '.' + k, f); },
+        set: function (k, v) { return set(gameId + '.' + k, v); },
+        setMax: function (k, v) { return setMax(gameId + '.' + k, v); }
+      };
+    }
+  };
+})(window);
+
+/* ===== shell/audio.js ===== */
+/*!
+ * ドパゲーム シェル: audio.js
+ * Web Audio API で効果音をその場で合成する（音源ファイル不要・通信ゼロ）。
+ * AudioContext は最初のユーザー操作で生成し、モバイルの自動再生制限を回避する。
+ */
+(function (global) {
+  'use strict';
+  var Dopa = global.Dopa || (global.Dopa = {});
+
+  function Sfx() {
+    this.ctx = null;
+    this.master = null;
+    this.muted = !!Dopa.storage.get('muted', false);
+    this.noiseBuf = null;
+  }
+
+  Sfx.prototype._ensure = function () {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    }
+    var AC = global.AudioContext || global.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      this.ctx = new AC();
+    } catch (e) {
+      return null;
+    }
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : 0.55;
+    this.master.connect(this.ctx.destination);
+    return this.ctx;
+  };
+
+  /** 最初のタップ/キー入力から呼ぶ（音の解禁） */
+  Sfx.prototype.unlock = function () { this._ensure(); };
+
+  Sfx.prototype.setMuted = function (m) {
+    this.muted = !!m;
+    Dopa.storage.set('muted', this.muted);
+    if (this.master) {
+      var t = this.ctx.currentTime;
+      this.master.gain.cancelScheduledValues(t);
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.55, t, 0.02);
+    }
+    return this.muted;
+  };
+
+  Sfx.prototype.toggleMute = function () { return this.setMuted(!this.muted); };
+
+  /** 単発のオシレータ音 */
+  Sfx.prototype.tone = function (o) {
+    var ctx = this._ensure();
+    if (!ctx || this.muted) return;
+    var t0 = ctx.currentTime + (o.delay || 0);
+    var dur = o.dur || 0.12;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = o.type || 'square';
+    osc.frequency.setValueAtTime(o.freq, t0);
+    if (o.to) {
+      if (o.slide === 'exp') osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.to), t0 + dur);
+      else osc.frequency.linearRampToValueAtTime(Math.max(1, o.to), t0 + dur);
+    }
+    var vol = (o.vol == null ? 0.3 : o.vol);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.02, dur * 0.3));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    if (o.detune) osc.detune.value = o.detune;
+    gain.connect(this.master);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  };
+
+  /** ノイズ（爆発・ヒット用） */
+  Sfx.prototype.noise = function (o) {
+    o = o || {};
+    var ctx = this._ensure();
+    if (!ctx || this.muted) return;
+    if (!this.noiseBuf) {
+      var len = Math.floor(ctx.sampleRate * 0.5);
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.noiseBuf = buf;
+    }
+    var t0 = ctx.currentTime + (o.delay || 0);
+    var dur = o.dur || 0.2;
+    var src = ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    var filt = ctx.createBiquadFilter();
+    filt.type = o.filter || 'bandpass';
+    filt.frequency.setValueAtTime(o.freq || 1200, t0);
+    if (o.to) filt.frequency.exponentialRampToValueAtTime(Math.max(40, o.to), t0 + dur);
+    filt.Q.value = o.q == null ? 1 : o.q;
+    var gain = ctx.createGain();
+    var vol = o.vol == null ? 0.25 : o.vol;
+    gain.gain.setValueAtTime(vol, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(filt); filt.connect(gain); gain.connect(this.master);
+    src.start(t0);
+    src.stop(t0 + dur + 0.02);
+  };
+
+  /** 名前つきプリセット */
+  Sfx.prototype.play = function (name, arg) {
+    switch (name) {
+      case 'eat': {
+        // 連続で食べるほど音程が上がる（コンボの気持ちよさ）
+        var step = Math.min(12, arg || 0);
+        var base = 620 * Math.pow(2, step / 19);
+        this.tone({ type: 'square', freq: base, to: base * 1.5, dur: 0.09, vol: 0.28, slide: 'exp' });
+        this.tone({ type: 'triangle', freq: base * 2, to: base * 3, dur: 0.07, vol: 0.14, delay: 0.02, slide: 'exp' });
+        break;
+      }
+      case 'gravity':
+        this.tone({ type: 'sawtooth', freq: 180, to: 70, dur: 0.5, vol: 0.22, slide: 'exp' });
+        this.tone({ type: 'square', freq: 900, to: 300, dur: 0.28, vol: 0.12, slide: 'exp' });
+        this.noise({ freq: 900, to: 180, dur: 0.45, vol: 0.14, q: 0.7 });
+        break;
+      case 'gravityEnd':
+        this.tone({ type: 'triangle', freq: 300, to: 760, dur: 0.22, vol: 0.16, slide: 'exp' });
+        break;
+      case 'die':
+        this.tone({ type: 'square', freq: 320, to: 48, dur: 0.75, vol: 0.3, slide: 'exp' });
+        this.tone({ type: 'sawtooth', freq: 160, to: 34, dur: 0.9, vol: 0.18, slide: 'exp', delay: 0.03 });
+        this.noise({ freq: 1600, to: 120, dur: 0.5, vol: 0.2, q: 0.5 });
+        break;
+      case 'start':
+        this.tone({ type: 'square', freq: 523, dur: 0.09, vol: 0.2 });
+        this.tone({ type: 'square', freq: 659, dur: 0.09, vol: 0.2, delay: 0.08 });
+        this.tone({ type: 'square', freq: 988, dur: 0.16, vol: 0.22, delay: 0.16 });
+        break;
+      case 'record':
+        this.tone({ type: 'triangle', freq: 784, dur: 0.11, vol: 0.24 });
+        this.tone({ type: 'triangle', freq: 1046, dur: 0.11, vol: 0.24, delay: 0.1 });
+        this.tone({ type: 'triangle', freq: 1318, dur: 0.28, vol: 0.26, delay: 0.2 });
+        break;
+      case 'ui':
+        this.tone({ type: 'square', freq: 880, to: 1180, dur: 0.05, vol: 0.14, slide: 'exp' });
+        break;
+      case 'turn':
+        this.tone({ type: 'triangle', freq: 420, dur: 0.035, vol: 0.06 });
+        break;
+    }
+  };
+
+  Dopa.Sfx = Sfx;
+})(window);
+
+/* ===== shell/fx.js ===== */
+/*!
+ * ドパゲーム シェル: fx.js
+ * 「ジュース感」担当。画面シェイク / パーティクル / 衝撃波リング /
+ * フラッシュ / 画面ティント / フローティングテキスト。
+ * 座標は canvas の CSS ピクセル空間（shell が DPR を吸収済み）。
+ */
+(function (global) {
+  'use strict';
+  var Dopa = global.Dopa || (global.Dopa = {});
+
+  function FX() {
+    this.trauma = 0;          // 0..1 シェイク量（二乗して使う）
+    this.shakeMax = 26;
+    this.particles = [];
+    this.rings = [];
+    this.texts = [];
+    this.flashes = [];
+    this.tint = null;         // {color, alpha}
+    this.ox = 0; this.oy = 0; // 現在のシェイクオフセット
+    this.reduced = false;
+    try {
+      this.reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch (e) {}
+  }
+
+  FX.prototype.reset = function () {
+    this.trauma = 0;
+    this.particles.length = 0;
+    this.rings.length = 0;
+    this.texts.length = 0;
+    this.flashes.length = 0;
+    this.tint = null;
+    this.ox = this.oy = 0;
+  };
+
+  /** 画面を揺らす（0.0〜1.0 程度） */
+  FX.prototype.shake = function (amount) {
+    if (this.reduced) amount *= 0.3;
+    this.trauma = Math.min(1, this.trauma + amount);
+  };
+
+  /** パーティクルを撒く */
+  FX.prototype.burst = function (x, y, opts) {
+    opts = opts || {};
+    var n = opts.count || 14;
+    var colors = opts.colors || ['#ffffff'];
+    var speed = opts.speed || 240;
+    var spread = opts.spread == null ? Math.PI * 2 : opts.spread;
+    var angle0 = opts.angle == null ? 0 : opts.angle;
+    if (this.particles.length > 420) this.particles.splice(0, this.particles.length - 420);
+    for (var i = 0; i < n; i++) {
+      var a = angle0 + (spread >= Math.PI * 2 ? Math.random() * Math.PI * 2 : (Math.random() - 0.5) * spread);
+      var s = speed * (0.35 + Math.random() * 0.85);
+      this.particles.push({
+        x: x, y: y,
+        vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+        life: 0, max: (opts.life || 0.55) * (0.6 + Math.random() * 0.7),
+        size: (opts.size || 4) * (0.5 + Math.random()),
+        color: colors[(Math.random() * colors.length) | 0],
+        grav: opts.gravity == null ? 520 : opts.gravity,
+        drag: opts.drag == null ? 1.9 : opts.drag,
+        square: opts.square !== false
+      });
+    }
+  };
+
+  /** 衝撃波リング */
+  FX.prototype.ring = function (x, y, opts) {
+    opts = opts || {};
+    this.rings.push({
+      x: x, y: y, life: 0,
+      max: opts.life || 0.42,
+      from: opts.from || 4,
+      to: opts.to || 90,
+      color: opts.color || '#ffffff',
+      width: opts.width || 3
+    });
+  };
+
+  /** 一瞬の全画面フラッシュ */
+  FX.prototype.flash = function (color, alpha, dur) {
+    this.flashes.push({ color: color || '#ffffff', a: alpha == null ? 0.5 : alpha, life: 0, max: dur || 0.25 });
+  };
+
+  /** ふわっと上がるテキスト（+1 など） */
+  FX.prototype.float = function (x, y, text, opts) {
+    opts = opts || {};
+    this.texts.push({
+      x: x, y: y, text: text, life: 0,
+      max: opts.life || 0.8,
+      color: opts.color || '#ffffff',
+      size: opts.size || 22,
+      vy: opts.vy == null ? -70 : opts.vy
+    });
+  };
+
+  /** 画面全体の色味（重力モードなどの状態表現）。null で解除 */
+  FX.prototype.setTint = function (color, alpha) {
+    this.tint = color ? { color: color, alpha: alpha == null ? 0.15 : alpha } : null;
+  };
+
+  FX.prototype.update = function (dt) {
+    // シェイク減衰
+    this.trauma = Math.max(0, this.trauma - dt * 1.8);
+    var s = this.trauma * this.trauma * this.shakeMax;
+    if (s > 0.01) {
+      this.ox = (Math.random() * 2 - 1) * s;
+      this.oy = (Math.random() * 2 - 1) * s;
+    } else {
+      this.ox = this.oy = 0;
+    }
+
+    var i, p;
+    for (i = this.particles.length - 1; i >= 0; i--) {
+      p = this.particles[i];
+      p.life += dt;
+      if (p.life >= p.max) { this.particles.splice(i, 1); continue; }
+      var d = Math.max(0, 1 - p.drag * dt);
+      p.vx *= d; p.vy = p.vy * d + p.grav * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+    for (i = this.rings.length - 1; i >= 0; i--) {
+      this.rings[i].life += dt;
+      if (this.rings[i].life >= this.rings[i].max) this.rings.splice(i, 1);
+    }
+    for (i = this.texts.length - 1; i >= 0; i--) {
+      var t = this.texts[i];
+      t.life += dt;
+      t.y += t.vy * dt;
+      t.vy *= Math.max(0, 1 - 2.2 * dt);
+      if (t.life >= t.max) this.texts.splice(i, 1);
+    }
+    for (i = this.flashes.length - 1; i >= 0; i--) {
+      this.flashes[i].life += dt;
+      if (this.flashes[i].life >= this.flashes[i].max) this.flashes.splice(i, 1);
+    }
+  };
+
+  /** ゲーム描画の前に呼ぶ（シェイク適用）。ctx.save() 済みであること */
+  FX.prototype.applyShake = function (ctx) {
+    if (this.ox || this.oy) ctx.translate(this.ox, this.oy);
+  };
+
+  /** ゲームの上に重ねる粒子系 */
+  FX.prototype.drawParticles = function (ctx) {
+    var i, p;
+    ctx.save();
+    for (i = 0; i < this.rings.length; i++) {
+      var r = this.rings[i];
+      var k = r.life / r.max;
+      var rad = r.from + (r.to - r.from) * (1 - Math.pow(1 - k, 3));
+      ctx.globalAlpha = (1 - k) * 0.85;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = r.width * (1 - k * 0.6);
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    for (i = 0; i < this.particles.length; i++) {
+      p = this.particles[i];
+      var a = 1 - p.life / p.max;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      var sz = p.size * (0.4 + a * 0.8);
+      if (p.square) ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+      else { ctx.beginPath(); ctx.arc(p.x, p.y, sz / 2, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    for (i = 0; i < this.texts.length; i++) {
+      var t = this.texts[i];
+      var tk = t.life / t.max;
+      ctx.globalAlpha = tk < 0.15 ? tk / 0.15 : 1 - Math.pow((tk - 0.15) / 0.85, 2);
+      ctx.font = '900 ' + t.size + 'px system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      ctx.strokeText(t.text, t.x, t.y);
+      ctx.fillStyle = t.color;
+      ctx.fillText(t.text, t.x, t.y);
+    }
+    ctx.restore();
+  };
+
+  /** 最前面の色レイヤ（ティント + フラッシュ） */
+  FX.prototype.drawOverlays = function (ctx, w, h) {
+    ctx.save();
+    if (this.tint && this.tint.alpha > 0.001) {
+      ctx.globalAlpha = this.tint.alpha;
+      ctx.fillStyle = this.tint.color;
+      ctx.fillRect(0, 0, w, h);
+    }
+    for (var i = 0; i < this.flashes.length; i++) {
+      var f = this.flashes[i];
+      ctx.globalAlpha = f.a * (1 - f.life / f.max);
+      ctx.fillStyle = f.color;
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.restore();
+  };
+
+  Dopa.FX = FX;
+})(window);
+
+/* ===== shell/input.js ===== */
+/*!
+ * ドパゲーム シェル: input.js
+ * キーボード / スワイプ / タップ を共通アクションに正規化して shell に流す。
+ *   { type:'dir',  dir:'up'|'down'|'left'|'right' }
+ *   { type:'tap',  x, y }   x,y はステージ内の 0..1 正規化座標
+ *   { type:'confirm' } / { type:'pause' } / { type:'mute' }
+ * 追加ゲームは「向き」と「タップ座標」だけ見ればよい。
+ */
+(function (global) {
+  'use strict';
+  var Dopa = global.Dopa || (global.Dopa = {});
+
+  // ボタン等の UI 部品の上での操作はゲーム入力にしない
+  // （コピーやミュートを押しただけでリトライされるのを防ぐ）
+  function isUI(t) {
+    return !!(t && t.closest && t.closest('button, a, input, textarea, .share-text'));
+  }
+
+  var KEYMAP = {
+    ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+    KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right',
+    Up: 'up', Down: 'down', Left: 'left', Right: 'right'
+  };
+
+  function Input(el, handler) {
+    this.el = el;
+    this.handler = handler;
+    this.threshold = 22;   // スワイプ判定距離(px)
+    this.tapSlop = 14;     // これ以下の移動はタップ扱い
+    this.sx = 0; this.sy = 0; this.moved = false; this.active = false;
+    this._bind();
+  }
+
+  Input.prototype._emit = function (a) { this.handler(a); };
+
+  Input.prototype._norm = function (clientX, clientY) {
+    var r = this.el.getBoundingClientRect();
+    return {
+      x: r.width ? (clientX - r.left) / r.width : 0.5,
+      y: r.height ? (clientY - r.top) / r.height : 0.5
+    };
+  };
+
+  Input.prototype._bind = function () {
+    var self = this;
+
+    global.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var code = e.code || e.key;
+      var dir = KEYMAP[code];
+      if (dir) {
+        e.preventDefault();
+        self._emit({ type: 'dir', dir: dir, src: 'key' });
+        return;
+      }
+      if (code === 'Space' || code === 'Enter' || code === 'NumpadEnter') {
+        e.preventDefault();
+        self._emit({ type: 'confirm' });
+      } else if (code === 'KeyP' || code === 'Escape') {
+        self._emit({ type: 'pause' });
+      } else if (code === 'KeyM') {
+        self._emit({ type: 'mute' });
+      }
+    }, { passive: false });
+
+    // --- タッチ（スワイプ + タップ） ---
+    var opts = { passive: false };
+    this.el.addEventListener('touchstart', function (e) {
+      if (isUI(e.target)) { self.active = false; return; }
+      var t = e.changedTouches[0];
+      self.sx = t.clientX; self.sy = t.clientY;
+      self.moved = false; self.active = true;
+      e.preventDefault();
+    }, opts);
+
+    this.el.addEventListener('touchmove', function (e) {
+      if (!self.active) return;
+      e.preventDefault();
+      var t = e.changedTouches[0];
+      var dx = t.clientX - self.sx, dy = t.clientY - self.sy;
+      if (Math.abs(dx) < self.threshold && Math.abs(dy) < self.threshold) return;
+      // 指を離す前でも方向転換できるようにする（反応が速く感じる）
+      self._emit({ type: 'dir', dir: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'), src: 'swipe' });
+      self.sx = t.clientX; self.sy = t.clientY;
+      self.moved = true;
+    }, opts);
+
+    this.el.addEventListener('touchend', function (e) {
+      if (!self.active) return;
+      self.active = false;
+      e.preventDefault();
+      var t = e.changedTouches[0];
+      var dx = t.clientX - self.sx, dy = t.clientY - self.sy;
+      if (!self.moved && Math.abs(dx) < self.tapSlop && Math.abs(dy) < self.tapSlop) {
+        var n = self._norm(t.clientX, t.clientY);
+        self._emit({ type: 'tap', x: n.x, y: n.y });
+      }
+    }, opts);
+
+    this.el.addEventListener('touchcancel', function () { self.active = false; }, opts);
+
+    // --- マウス（PCでもタップ操作を使えるように） ---
+    this.el.addEventListener('mousedown', function (e) {
+      if (e.button !== 0 || isUI(e.target)) return;
+      var n = self._norm(e.clientX, e.clientY);
+      self._emit({ type: 'tap', x: n.x, y: n.y });
+    });
+
+    // iOS のダブルタップズーム抑制
+    this.el.addEventListener('dblclick', function (e) { e.preventDefault(); });
+    this.el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  };
+
+  Dopa.Input = Input;
+})(window);
+
+/* ===== shell/ui.js ===== */
+/*!
+ * ドパゲーム シェル: ui.js
+ * HUD / タイトル / ポーズ / ゲームオーバー画面の DOM をシェル側で生成する。
+ * これにより新しいゲームを追加しても HTML を書く必要がない。
+ * ゲームオーバー画面は「スコアがデカく映える」ことを最優先のレイアウトにしている。
+ */
+(function (global) {
+  'use strict';
+  var Dopa = global.Dopa || (global.Dopa = {});
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function UI(stage) {
+    this.stage = stage;
+    this.cb = {};                 // onStart / onRetry / onResume / onMute
+    this._scoreAnim = null;
+    this._build();
+  }
+
+  UI.prototype.on = function (name, fn) { this.cb[name] = fn; return this; };
+  UI.prototype._fire = function (name, arg) { if (this.cb[name]) this.cb[name](arg); };
+
+  UI.prototype._build = function () {
+    var self = this;
+
+    // ---------- HUD ----------
+    var hud = el('div', 'hud');
+    var top = el('div', 'hud-top');
+
+    var scoreBox = el('div', 'hud-score');
+    scoreBox.appendChild(el('span', 'hud-label', 'SCORE'));
+    this.elScore = el('span', 'hud-value', '0');
+    scoreBox.appendChild(this.elScore);
+
+    var rightBox = el('div', 'hud-right');
+    var bestBox = el('div', 'hud-best');
+    bestBox.appendChild(el('span', 'hud-label', 'BEST'));
+    this.elBest = el('span', 'hud-best-value', '0');
+    bestBox.appendChild(this.elBest);
+
+    this.btnMute = el('button', 'icon-btn');
+    this.btnMute.type = 'button';
+    this.btnMute.setAttribute('aria-label', '効果音のオン/オフ');
+    this.btnMute.addEventListener('click', function (e) {
+      e.stopPropagation();
+      self._fire('mute');
+    });
+
+    rightBox.appendChild(bestBox);
+    rightBox.appendChild(this.btnMute);
+    top.appendChild(scoreBox);
+    top.appendChild(rightBox);
+
+    // 重力モードのゲージ
+    this.gravWrap = el('div', 'grav');
+    this.gravWrap.appendChild(el('span', 'grav-label', '⬇ GRAVITY'));
+    var track = el('div', 'grav-track');
+    this.gravFill = el('i', 'grav-fill');
+    track.appendChild(this.gravFill);
+    this.gravWrap.appendChild(track);
+
+    hud.appendChild(top);
+    hud.appendChild(this.gravWrap);
+    this.stage.appendChild(hud);
+
+    // ---------- タイトル ----------
+    var t = el('div', 'screen screen-title');
+    t.appendChild(el('div', 'brand', 'ドパゲーム'));
+    this.elGameTitle = el('h1', 'game-title', 'GAME');
+    t.appendChild(this.elGameTitle);
+    this.elSeed = el('div', 'seed-line', '');
+    t.appendChild(this.elSeed);
+    this.btnStart = el('button', 'btn btn-primary', 'スタート');
+    this.btnStart.type = 'button';
+    this.btnStart.addEventListener('click', function (e) { e.stopPropagation(); self._fire('start'); });
+    t.appendChild(this.btnStart);
+    this.elTitleHint = el('p', 'hint', '');
+    t.appendChild(this.elTitleHint);
+    this.elTitleStats = el('div', 'stat-row', '');
+    t.appendChild(this.elTitleStats);
+    t.addEventListener('click', function () { self._fire('start'); });
+    this.scrTitle = t;
+    this.stage.appendChild(t);
+
+    // ---------- ポーズ ----------
+    var p = el('div', 'screen screen-pause');
+    p.appendChild(el('div', 'pause-title', 'PAUSE'));
+    p.appendChild(el('p', 'hint', 'タップ / Space で再開'));
+    p.addEventListener('click', function () { self._fire('resume'); });
+    this.scrPause = p;
+    this.stage.appendChild(p);
+
+    // ---------- ゲームオーバー（動画のオチ用: スコアを最大に） ----------
+    var o = el('div', 'screen screen-over');
+    var card = el('div', 'over-card');
+    card.appendChild(el('div', 'over-label', 'SCORE'));
+    this.elOverScore = el('div', 'over-score', '0');
+    card.appendChild(this.elOverScore);
+    this.elBadge = el('div', 'over-badge', 'NEW RECORD!');
+    card.appendChild(this.elBadge);
+
+    this.elOverStats = el('div', 'over-stats');
+    card.appendChild(this.elOverStats);
+
+    var share = el('div', 'share');
+    this.elShare = el('div', 'share-text', '');
+    share.appendChild(this.elShare);
+    this.btnCopy = el('button', 'btn btn-ghost', 'テキストをコピー');
+    this.btnCopy.type = 'button';
+    this.btnCopy.addEventListener('click', function (e) {
+      e.stopPropagation();
+      self.copyShare();
+    });
+    share.appendChild(this.btnCopy);
+    card.appendChild(share);
+
+    this.btnRetry = el('button', 'btn btn-primary btn-retry', 'もう一度');
+    this.btnRetry.type = 'button';
+    this.btnRetry.addEventListener('click', function (e) { e.stopPropagation(); self._fire('retry'); });
+    card.appendChild(this.btnRetry);
+    card.appendChild(el('p', 'hint', 'タップ / Space でリトライ'));
+
+    o.appendChild(card);
+    o.addEventListener('click', function () { self._fire('retry'); });
+    this.scrOver = o;
+    this.stage.appendChild(o);
+  };
+
+  // ---------- 表示更新 ----------
+
+  UI.prototype.setScore = function (n) {
+    if (this.elScore.textContent !== String(n)) {
+      this.elScore.textContent = n;
+      // スコアが増えた瞬間にポップさせる
+      this.elScore.classList.remove('pop');
+      void this.elScore.offsetWidth;
+      this.elScore.classList.add('pop');
+    }
+  };
+
+  UI.prototype.setBest = function (n) { this.elBest.textContent = n; };
+
+  // 絵文字はフォント依存で崩れるので SVG で描く
+  var SPK = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>';
+  var ICON_ON = SPK + '<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  var ICON_OFF = SPK + '<path d="M17 9.5l4 5"/><path d="M21 9.5l-4 5"/></svg>';
+
+  UI.prototype.setMuted = function (muted) {
+    this.btnMute.innerHTML = muted ? ICON_OFF : ICON_ON;
+    this.btnMute.classList.toggle('off', !!muted);
+  };
+
+  /** 重力ゲージ: 0..1 の残量。null で非表示 */
+  UI.prototype.setGravity = function (ratio) {
+    if (ratio == null) {
+      this.gravWrap.classList.remove('on');
+      return;
+    }
+    this.gravWrap.classList.add('on');
+    this.gravFill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, ratio)).toFixed(3) + ')';
+  };
+
+  UI.prototype.hideAll = function () {
+    this.scrTitle.classList.remove('show');
+    this.scrOver.classList.remove('show');
+    this.scrPause.classList.remove('show');
+    this.stage.classList.remove('state-over');
+    this.stage.classList.remove('overlay-on');
+  };
+
+  UI.prototype.showTitle = function (info) {
+    this.hideAll();
+    this.elGameTitle.textContent = info.title;
+    this.elSeed.innerHTML = 'DAILY SEED <b>' + info.seed + '</b>';
+    this.elTitleHint.textContent = info.hint || '';
+    this.elTitleStats.innerHTML =
+      '<span>BEST <b>' + info.best + '</b></span><span>本日のベスト <b>' + info.today + '</b></span>';
+    this.scrTitle.classList.add('show');
+    this.stage.classList.add('overlay-on');
+  };
+
+  UI.prototype.showPause = function (show) {
+    this.scrPause.classList.toggle('show', show !== false);
+    this.stage.classList.toggle('overlay-on', show !== false);
+  };
+
+  /**
+   * ゲームオーバー画面。スコアはカウントアップして「決まる」ように見せる。
+   * info: {score, best, today, isRecord, share, lines:[[label,value]...]}
+   */
+  UI.prototype.showGameOver = function (info) {
+    var self = this;
+    this.hideAll();
+    this.stage.classList.add('state-over');
+    this.elBadge.classList.toggle('show', !!info.isRecord);
+    this.elShare.textContent = info.share;
+    this.btnCopy.textContent = 'テキストをコピー';
+    this.btnCopy.classList.remove('done');
+
+    var rows = info.lines || [];
+    this.elOverStats.innerHTML = rows.map(function (r) {
+      return '<div class="stat"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+    }).join('');
+
+    this.scrOver.classList.add('show');
+    this.stage.classList.add('overlay-on');
+
+    // カウントアップ演出
+    if (this._scoreAnim) cancelAnimationFrame(this._scoreAnim);
+    var target = info.score, t0 = performance.now(), dur = Math.min(700, 160 + target * 22);
+    this.elOverScore.classList.remove('hit');
+    function step(now) {
+      var k = Math.min(1, (now - t0) / dur);
+      var v = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      self.elOverScore.textContent = v;
+      if (k < 1) self._scoreAnim = requestAnimationFrame(step);
+      else {
+        self._scoreAnim = null;
+        self.elOverScore.classList.add('hit');
+      }
+    }
+    this.elOverScore.textContent = '0';
+    this._scoreAnim = requestAnimationFrame(step);
+  };
+
+  /** 共有テキストをクリップボードへ（非セキュアコンテキスト用のフォールバック付き） */
+  UI.prototype.copyShare = function () {
+    var text = this.elShare.textContent;
+    var self = this;
+    function done(okFlag) {
+      self.btnCopy.textContent = okFlag ? 'コピーしました！' : '長押しでコピーしてね';
+      self.btnCopy.classList.toggle('done', okFlag);
+      self._fire('copy', okFlag);
+      setTimeout(function () {
+        self.btnCopy.textContent = 'テキストをコピー';
+        self.btnCopy.classList.remove('done');
+      }, 1800);
+    }
+    if (global.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback(text)); });
+    } else {
+      done(fallback(text));
+    }
+    function fallback(str) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = str;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var okFlag = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return okFlag;
+      } catch (e) {
+        return false;
+      }
+    }
+  };
+
+  Dopa.UI = UI;
+})(window);
+
+/* ===== shell/core.js ===== */
+/*!
+ * ドパゲーム シェル: core.js
+ * ゲーム共通シェル本体。ゲームの登録・ループ・状態遷移・スコア保存・
+ * 演出のタイミング（スロー演出など）を担当する。
+ *
+ * ゲーム側は下記の「Game 契約」を実装して Dopa.registerGame() するだけでよい。
+ *
+ *   Dopa.registerGame({
+ *     id: 'snake', title: 'SNAKE', hint: '操作説明',
+ *     create: function (shell) { return new MyGame(shell); }
+ *   });
+ *
+ *   game.start(run)          // run = { rng, seed, dateKey }
+ *   game.update(dt)          // dt 秒（timeScale 適用後）
+ *   game.render(ctx, w, h)   // CSS ピクセル座標
+ *   game.input(action)       // {type:'dir'|'tap', ...}
+ *   game.hud()               // 省略可: { gravity: 0..1|null }
+ *   game.stats()             // 省略可: ゲームオーバー画面に出す [ [label, value], ... ]
+ *
+ * シェルが提供するもの: shell.fx / shell.sfx / shell.store /
+ *   shell.setScore() shell.addScore() shell.gameOver()
+ */
+(function (global) {
+  'use strict';
+  var Dopa = global.Dopa || (global.Dopa = {});
+
+  var registry = {};
+  var order = [];
+  Dopa.registerGame = function (def) {
+    if (!def || !def.id) throw new Error('registerGame: id が必要です');
+    registry[def.id] = def;
+    if (order.indexOf(def.id) < 0) order.push(def.id);
+    return def;
+  };
+  Dopa.games = function () { return order.map(function (id) { return registry[id]; }); };
+
+  var MAX_DPR = 2.5;
+
+  function Shell(opts) {
+    var self = this;
+    this.stage = opts.stage;
+    this.canvas = opts.canvas;
+    this.ctx = this.canvas.getContext('2d', { alpha: false });
+    this.dpr = 1;
+    this.w = 0; this.h = 0;
+
+    this.fx = new Dopa.FX();
+    this.sfx = new Dopa.Sfx();
+    this.ui = new Dopa.UI(this.stage);
+    this.input = new Dopa.Input(this.stage, function (a) { self.onInput(a); });
+
+    this.state = 'title';     // title | play | dying | over | pause
+    this.timeScale = 1;
+    this.score = 0;
+    this.best = 0;
+    this.today = 0;
+    this.deathT = 0;
+    this.overLock = 0;
+    this.last = 0;
+    this.def = null;
+    this.game = null;
+    this.run = null;
+
+    this.ui.on('start', function () { self.startRun(); })
+      .on('retry', function () { self.retry(); })
+      .on('resume', function () { self.setPaused(false); })
+      .on('mute', function () {
+        self.sfx.unlock();
+        self.ui.setMuted(self.sfx.toggleMute());
+        self.sfx.play('ui');
+      })
+      .on('copy', function () { self.sfx.play('ui'); });
+
+    this.ui.setMuted(this.sfx.muted);
+
+    // リサイズ追従
+    var onResize = function () { self.resize(); };
+    global.addEventListener('resize', onResize);
+    global.addEventListener('orientationchange', onResize);
+    if (global.ResizeObserver) new ResizeObserver(onResize).observe(this.stage);
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && self.state === 'play') self.setPaused(true);
+    });
+  }
+
+  /** キャンバスを DPR 対応でステージにフィットさせる */
+  Shell.prototype.resize = function () {
+    var r = this.stage.getBoundingClientRect();
+    var w = Math.max(1, Math.round(r.width));
+    var h = Math.max(1, Math.round(r.height));
+    var dpr = Math.min(global.devicePixelRatio || 1, MAX_DPR);
+    if (w === this.w && h === this.h && dpr === this.dpr) return;
+    this.w = w; this.h = h; this.dpr = dpr;
+    this.canvas.width = Math.round(w * dpr);
+    this.canvas.height = Math.round(h * dpr);
+    this.canvas.style.width = w + 'px';
+    this.canvas.style.height = h + 'px';
+    // CSS 側でステージ幅に比例したタイポグラフィを組むための変数
+    this.stage.style.setProperty('--stage-w', w + 'px');
+    this.stage.style.setProperty('--stage-h', h + 'px');
+    if (this.game && this.game.resize) this.game.resize(w, h);
+  };
+
+  /** ゲームを載せる */
+  Shell.prototype.mount = function (id) {
+    var def = registry[id] || registry[order[0]];
+    if (!def) throw new Error('登録済みのゲームがありません');
+    this.def = def;
+    this.store = Dopa.storage.scope(def.id);
+    this.game = def.create(this);
+    this.resize();
+    this.newRun();
+    this.best = this.store.get('best', 0);
+    this.today = this.dailyBest();
+    this.state = 'title';
+    this.ui.setScore(0);
+    this.ui.setBest(this.best);
+    this.ui.showTitle({
+      title: def.title || def.id,
+      seed: this.run.dateKey,
+      hint: def.hint || '',
+      best: this.best,
+      today: this.today
+    });
+    this.start();
+    return this;
+  };
+
+  /** 当日ぶんのベスト */
+  Shell.prototype.dailyBest = function () {
+    var d = this.store.get('daily', null);
+    return (d && d.date === Dopa.rng.dateKey()) ? d.score : 0;
+  };
+
+  Shell.prototype.newRun = function () {
+    var key = Dopa.rng.dateKey();
+    this.run = {
+      dateKey: key,
+      seed: key,
+      // 用途ごとに独立したストリームを配る（座標と種類の同期がズレない）
+      rng: Dopa.rng.create(key, 'main'),
+      rngType: Dopa.rng.create(key, 'type')
+    };
+    this.score = 0;
+    this.fx.reset();
+    this.timeScale = 1;
+    this.game.start(this.run);
+  };
+
+  Shell.prototype.startRun = function () {
+    if (this.state !== 'title' && this.state !== 'over') return;
+    this.sfx.unlock();
+    this.newRun();
+    this.ui.hideAll();
+    this.ui.setScore(0);
+    this.ui.setGravity(null);
+    this.state = 'play';
+    this.sfx.play('start');
+  };
+
+  Shell.prototype.retry = function () {
+    if (this.state === 'over' && performance.now() < this.overLock) return;
+    this.startRun();
+  };
+
+  Shell.prototype.setPaused = function (p) {
+    if (p && this.state === 'play') {
+      this.state = 'pause';
+      this.ui.showPause(true);
+    } else if (!p && this.state === 'pause') {
+      this.state = 'play';
+      this.ui.showPause(false);
+      this.last = performance.now();
+    }
+  };
+
+  // ---------- ゲームから呼ばれる API ----------
+
+  Shell.prototype.setScore = function (n) {
+    this.score = n;
+    this.ui.setScore(n);
+  };
+  Shell.prototype.addScore = function (n) { this.setScore(this.score + (n || 1)); };
+  Shell.prototype.shake = function (a) { this.fx.shake(a); };
+  Shell.prototype.burst = function (x, y, o) { this.fx.burst(x, y, o); };
+  Shell.prototype.play = function (n, a) { this.sfx.play(n, a); };
+
+  /** ゲームオーバー: スロー演出 → デカスコア画面 */
+  Shell.prototype.gameOver = function () {
+    if (this.state !== 'play') return;
+    this.state = 'dying';
+    this.deathT = 0;
+    this.sfx.play('die');
+    this.fx.shake(0.85);
+    this.fx.flash('#ff2d55', 0.5, 0.35);
+
+    var isRecord = this.store.setMax('best', this.score) && this.score > 0;
+    this.best = this.store.get('best', 0);
+
+    var d = this.store.get('daily', null);
+    var key = Dopa.rng.dateKey();
+    if (!d || d.date !== key || this.score > d.score) {
+      this.store.set('daily', { date: key, score: Math.max(this.score, (d && d.date === key) ? d.score : 0) });
+    }
+    this.today = this.dailyBest();
+    this._pending = { isRecord: isRecord };
+  };
+
+  /** 共有テキスト（例: ドパゲーム Snake 8/31 → 42点） */
+  Shell.prototype.shareText = function () {
+    var name = this.def.shareName || this.def.title || this.def.id;
+    return 'ドパゲーム ' + name + ' ' + Dopa.rng.shortDate() + ' → ' + this.score + '点\n#ドパゲーム';
+  };
+
+  Shell.prototype.showOver = function () {
+    this.state = 'over';
+    this.overLock = performance.now() + 450; // 誤タップで即リトライしないように
+    var lines = [['本日のスコア', this.score], ['本日のベスト', this.today], ['通算ベスト', this.best]];
+    if (this.game.stats) lines = this.game.stats().concat(lines);
+    this.ui.showGameOver({
+      score: this.score,
+      best: this.best,
+      today: this.today,
+      isRecord: this._pending && this._pending.isRecord,
+      share: this.shareText(),
+      lines: lines
+    });
+    this.ui.setBest(this.best);
+    if (this._pending && this._pending.isRecord) {
+      this.sfx.play('record');
+      this.fx.flash('#ffd166', 0.28, 0.4);
+    }
+  };
+
+  // ---------- 入力 ----------
+
+  Shell.prototype.onInput = function (a) {
+    this.sfx.unlock();
+    if (a.type === 'mute') {
+      this.ui.setMuted(this.sfx.toggleMute());
+      return;
+    }
+    if (a.type === 'pause') {
+      this.setPaused(this.state === 'play');
+      return;
+    }
+    switch (this.state) {
+      case 'title':
+        this.startRun();
+        break;
+      case 'play':
+        if (this.game.input) this.game.input(a);
+        break;
+      case 'pause':
+        this.setPaused(false);
+        break;
+      case 'over':
+        this.retry();
+        break;
+    }
+  };
+
+  // ---------- ループ ----------
+
+  Shell.prototype.start = function () {
+    var self = this;
+    this.last = performance.now();
+    function frame(now) {
+      self.frame(now);
+      global.requestAnimationFrame(frame);
+    }
+    global.requestAnimationFrame(frame);
+  };
+
+  Shell.prototype.frame = function (now) {
+    var real = (now - this.last) / 1000;
+    this.last = now;
+    if (real > 0.05) real = 0.05;   // タブ復帰時などの巨大 dt を抑制
+
+    if (this.state === 'play') {
+      this.timeScale = 1;
+      this.game.update(real);
+      var hud = this.game.hud ? this.game.hud() : null;
+      this.ui.setGravity(hud ? hud.gravity : null);
+    } else if (this.state === 'dying') {
+      // スロー演出: 0.35 倍速から徐々に停止し、その後スコア画面へ
+      this.deathT += real;
+      this.timeScale = Math.max(0, 0.35 * (1 - this.deathT / 0.6));
+      if (this.game.update) this.game.update(real * this.timeScale);
+      if (this.deathT >= 0.72) this.showOver();
+    }
+
+    // 粒子は完全には止めない（止まると死んで見える）
+    var fxDt = this.state === 'pause' ? 0 : real * Math.max(this.timeScale, 0.15);
+    this.fx.update(fxDt);
+    this.render();
+  };
+
+  Shell.prototype.render = function () {
+    var ctx = this.ctx, w = this.w, h = this.h;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.fillStyle = (this.def && this.def.bg) || '#070a12';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    this.fx.applyShake(ctx);
+    this.game.render(ctx, w, h);
+    this.fx.drawParticles(ctx);
+    ctx.restore();
+
+    this.fx.drawOverlays(ctx, w, h);
+  };
+
+  /** 起動 */
+  Dopa.boot = function (opts) {
+    opts = opts || {};
+    var stage = document.getElementById(opts.stageId || 'stage');
+    var canvas = document.getElementById(opts.canvasId || 'game');
+    var id = opts.game;
+    try {
+      var q = new URLSearchParams(global.location.search).get('game');
+      if (q && registry[q]) id = q;
+    } catch (e) {}
+    var shell = new Shell({ stage: stage, canvas: canvas });
+    Dopa.shell = shell;
+    return shell.mount(id);
+  };
+
+  Dopa.Shell = Shell;
+})(window);
+
+/* ===== games/snake/snake.js ===== */
+/*!
+ * ドパゲーム 第1弾: SNAKE
+ * 共通シェル(Dopa)の Game 契約を実装したゲーム本体。
+ *
+ * 新要素①: 重力モード
+ *   紫の「重力リンゴ」を食べると 3.5 秒だけ画面に重力がかかり、
+ *   操作しないでいるとヘビが重力方向へ強制的に引っ張られる。
+ *   ＝プレイヤーは重力に逆らって操作し続ける必要がある。
+ * 新要素②: デイリーシード
+ *   その日の YYYY-MM-DD を乱数シードにしているので、
+ *   リンゴの出現順と重力リンゴの並びは同じ日なら全員共通。
+ */
+(function (global) {
+  'use strict';
+  var Dopa = global.Dopa;
+
+  var COLS = 15;
+  var ROWS = 25;
+  var CELLS = COLS * ROWS;
+
+  var GRAVITY_DURATION = 3.5;   // 秒
+  var GRAVITY_CHANCE = 0.28;    // 重力リンゴの出現率
+  var PULL_TICKS = 2;           // 何ティック操作しないと引っ張られるか
+
+  var DIRS = {
+    up: { x: 0, y: -1 }, down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 }, right: { x: 1, y: 0 }
+  };
+  var GRAV_DIRS = ['down', 'down', 'left', 'right', 'up']; // 下方向をやや多めに
+
+  var C = {
+    board: '#0d1322',
+    boardEdge: '#1d2942',
+    grid: 'rgba(120,150,200,0.075)',
+    head: '#8affc1',
+    body1: '#3ddc97',
+    body2: '#17976a',
+    apple: '#ff4d6d',
+    appleLight: '#ffa3b4',
+    gapple: '#a78bfa',
+    gappleLight: '#ddd2ff',
+    gravity: '#7c3aed'
+  };
+
+  function roundRect(ctx, x, y, w, h, r) {
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function mixColor(c1, c2, t) {
+    // #rrggbb 同士の線形補間
+    var a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16);
+    var r = Math.round(lerp((a >> 16) & 255, (b >> 16) & 255, t));
+    var g = Math.round(lerp((a >> 8) & 255, (b >> 8) & 255, t));
+    var bl = Math.round(lerp(a & 255, b & 255, t));
+    return 'rgb(' + r + ',' + g + ',' + bl + ')';
+  }
+
+  function Snake(shell) {
+    this.shell = shell;
+    this.t = 0;
+    this.acc = 0;
+    this.cell = 10;
+    this.ox = 0; this.oy = 0;
+    this.snake = [];
+    this.prev = [];
+    this.grew = false;
+    this.dead = true;
+  }
+
+  // ---------- ライフサイクル ----------
+
+  Snake.prototype.start = function (run) {
+    this.run = run;
+    this.rngPos = run.rng;      // リンゴ座標用ストリーム
+    this.rngType = run.rngType; // リンゴ種類 / 重力方向用ストリーム
+
+    var cx = (COLS / 2) | 0, cy = ((ROWS / 2) | 0) + 4;
+    this.snake = [
+      { x: cx, y: cy }, { x: cx, y: cy + 1 }, { x: cx, y: cy + 2 }, { x: cx, y: cy + 3 }
+    ];
+    this.prev = this.snake.map(function (s) { return { x: s.x, y: s.y }; });
+    this.dir = 'up';
+    this.queue = [];
+    this.grew = false;
+    this.dead = false;
+    this.score = 0;
+    this.appleIndex = 0;
+    this.lastWasGravity = false;
+    this.steered = false;
+    this.drift = 0;
+    this.t = 0;
+    this.acc = 0;
+    this.gravity = { on: false, left: 0, dir: 'down' };
+    this.shell.fx.setTint(null);
+    this.spawnApple();
+  };
+
+  Snake.prototype.tickDuration = function () {
+    var d = Math.max(0.075, 0.145 - this.score * 0.0025);
+    return this.gravity.on ? d * 0.92 : d;
+  };
+
+  /** 盤面のレイアウト（HUD の下に収まるように中央寄せ） */
+  Snake.prototype.layout = function (w, h) {
+    // HUD（スコア＋重力ゲージ）の下に盤面が来るように上を空ける
+    var topInset = h * 0.135, bottomInset = h * 0.035, side = w * 0.035;
+    var cell = Math.floor(Math.min((w - side * 2) / COLS, (h - topInset - bottomInset) / ROWS));
+    cell = Math.max(4, cell);
+    this.cell = cell;
+    this.ox = Math.round((w - cell * COLS) / 2);
+    this.oy = Math.round(topInset + (h - topInset - bottomInset - cell * ROWS) / 2);
+  };
+
+  // ---------- リンゴ ----------
+
+  /**
+   * 乱数の消費回数を「1リンゴにつき固定」にしてあるので、
+   * 同じ日付シードなら誰がプレイしてもリンゴの出現順が一致する。
+   */
+  Snake.prototype.spawnApple = function () {
+    var k = this.rngPos.int(CELLS);
+    var found = null;
+    for (var i = 0; i < CELLS; i++) {
+      var idx = (k + i) % CELLS;
+      var x = idx % COLS, y = (idx / COLS) | 0;
+      if (!this.occupied(x, y)) { found = { x: x, y: y }; break; }
+    }
+    if (!found) found = { x: 0, y: 0 };
+
+    // 種類の抽選（1リンゴにつき必ず1回引く → 並びは全員共通）
+    var roll = this.rngType.next();
+    var isGravity = this.appleIndex >= 3 && !this.lastWasGravity && roll < GRAVITY_CHANCE;
+    var gdir = 'down';
+    if (isGravity) gdir = GRAV_DIRS[Math.floor(this.rngType.next() * GRAV_DIRS.length)] || 'down';
+
+    this.apple = { x: found.x, y: found.y, gravity: isGravity, dir: gdir, born: this.t };
+    this.lastWasGravity = isGravity;
+    this.appleIndex++;
+  };
+
+  Snake.prototype.occupied = function (x, y) {
+    for (var i = 0; i < this.snake.length; i++) {
+      if (this.snake[i].x === x && this.snake[i].y === y) return true;
+    }
+    return false;
+  };
+
+  // ---------- 入力 ----------
+
+  Snake.prototype.pushDir = function (dir) {
+    var last = this.queue.length ? this.queue[this.queue.length - 1] : this.dir;
+    var a = DIRS[dir], b = DIRS[last];
+    if (!a) return;
+    if (a.x === -b.x && a.y === -b.y) return; // 180度反転は無効
+    if (a.x === b.x && a.y === b.y) return;   // 同じ向きは積まない
+    if (this.queue.length >= 2) this.queue.shift();
+    this.queue.push(dir);
+    this.steered = true;
+    this.shell.sfx.play('turn');
+  };
+
+  Snake.prototype.input = function (a) {
+    if (this.dead) return;
+    if (a.type === 'dir') {
+      this.pushDir(a.dir);
+    } else if (a.type === 'tap') {
+      // タップした方向へ「曲がる」。進行方向と垂直な軸だけを見る。
+      var w = this.shell.w, h = this.shell.h;
+      var px = a.x * w, py = a.y * h;
+      var head = this.snake[0];
+      var hx = this.ox + (head.x + 0.5) * this.cell;
+      var hy = this.oy + (head.y + 0.5) * this.cell;
+      var cur = DIRS[this.queue.length ? this.queue[this.queue.length - 1] : this.dir];
+      if (cur.x !== 0) this.pushDir(py < hy ? 'up' : 'down');
+      else this.pushDir(px < hx ? 'left' : 'right');
+    }
+  };
+
+  // ---------- 更新 ----------
+
+  Snake.prototype.update = function (dt) {
+    this.t += dt;
+    if (this.dead) return;
+
+    if (this.gravity.on) {
+      this.gravity.left -= dt;
+      if (this.gravity.left <= 0) {
+        this.gravity.on = false;
+        this.shell.fx.setTint(null);
+        this.shell.sfx.play('gravityEnd');
+      } else {
+        // 発動中は画面の色味を変えて一目で分かるようにする
+        var pulse = 0.13 + Math.sin(this.t * 9) * 0.035;
+        this.shell.fx.setTint(C.gravity, pulse);
+      }
+    }
+
+    this.acc += dt;
+    var dur = this.tickDuration();
+    var guard = 0;
+    while (this.acc >= dur && !this.dead && guard++ < 4) {
+      this.acc -= dur;
+      this.tick();
+      dur = this.tickDuration();
+    }
+  };
+
+  Snake.prototype.tick = function () {
+    // --- 重力の引っ張り ---
+    if (this.gravity.on) {
+      if (this.steered) this.drift = 0;
+      else this.drift++;
+      if (this.drift >= PULL_TICKS && !this.queue.length) {
+        var g = DIRS[this.gravity.dir], c = DIRS[this.dir];
+        var opposite = (g.x === -c.x && g.y === -c.y);
+        var same = (g.x === c.x && g.y === c.y);
+        if (!opposite && !same) {
+          this.queue.push(this.gravity.dir);
+          this.pullFx();
+        }
+        this.drift = 0;
+      }
+    }
+    this.steered = false;
+
+    if (this.queue.length) this.dir = this.queue.shift();
+
+    // --- 移動 ---
+    this.prev = this.snake.map(function (s) { return { x: s.x, y: s.y }; });
+    var d = DIRS[this.dir];
+    var head = { x: this.snake[0].x + d.x, y: this.snake[0].y + d.y };
+
+    if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS) return this.die(head, 'wall');
+    var limit = this.snake.length - 1; // 尻尾は同じティックで空くので当たらない
+    for (var i = 0; i < limit; i++) {
+      if (this.snake[i].x === head.x && this.snake[i].y === head.y) return this.die(head, 'self');
+    }
+
+    this.snake.unshift(head);
+    this.grew = false;
+
+    if (this.apple && head.x === this.apple.x && head.y === this.apple.y) {
+      this.grew = true;
+      this.eat();
+    } else {
+      this.snake.pop();
+    }
+  };
+
+  Snake.prototype.eat = function () {
+    var a = this.apple;
+    var px = this.ox + (a.x + 0.5) * this.cell;
+    var py = this.oy + (a.y + 0.5) * this.cell;
+    this.score++;
+    this.shell.setScore(this.score);
+
+    if (a.gravity) {
+      this.gravity.on = true;
+      this.gravity.left = GRAVITY_DURATION;
+      this.gravity.dir = a.dir;
+      this.drift = 0;
+      this.shell.sfx.play('gravity');
+      this.shell.fx.shake(0.5);
+      this.shell.fx.flash(C.gravity, 0.35, 0.3);
+      this.shell.fx.ring(px, py, { color: C.gapple, from: this.cell * 0.4, to: this.cell * 6, life: 0.6, width: 4 });
+      this.shell.fx.burst(px, py, {
+        count: 26, colors: [C.gapple, C.gappleLight, '#ffffff'],
+        speed: 300, size: 5, life: 0.7, gravity: 120
+      });
+      this.shell.fx.float(px, py - this.cell, 'GRAVITY!', { color: C.gappleLight, size: this.cell * 0.95, life: 1 });
+    } else {
+      // 取得時: 軽いシェイク + パーティクル
+      this.shell.sfx.play('eat', this.score);
+      this.shell.fx.shake(0.26);
+      this.shell.fx.ring(px, py, { color: C.appleLight, from: this.cell * 0.3, to: this.cell * 3.2, life: 0.4, width: 3 });
+      this.shell.fx.burst(px, py, {
+        count: 16, colors: [C.apple, C.appleLight, '#ffd7de'],
+        speed: 250, size: 4.5, life: 0.55, gravity: 420
+      });
+      this.shell.fx.float(px, py - this.cell * 0.6, '+1', { color: '#ffffff', size: this.cell * 0.9 });
+    }
+    this.spawnApple();
+  };
+
+  Snake.prototype.pullFx = function () {
+    var head = this.snake[0];
+    var px = this.ox + (head.x + 0.5) * this.cell;
+    var py = this.oy + (head.y + 0.5) * this.cell;
+    var g = DIRS[this.gravity.dir];
+    this.shell.fx.burst(px, py, {
+      count: 6, colors: [C.gapple, '#ffffff'], speed: 90, size: 3, life: 0.35,
+      gravity: 0, angle: Math.atan2(g.y, g.x), spread: 1.1
+    });
+  };
+
+  Snake.prototype.die = function (head, cause) {
+    if (this.dead) return;
+    this.dead = true;
+    this.deadHead = head;
+    this.cause = cause;
+    var px = this.ox + (Math.max(0, Math.min(COLS - 1, head.x)) + 0.5) * this.cell;
+    var py = this.oy + (Math.max(0, Math.min(ROWS - 1, head.y)) + 0.5) * this.cell;
+    this.shell.fx.burst(px, py, {
+      count: 34, colors: [C.head, C.body1, '#ffffff', C.apple],
+      speed: 420, size: 6, life: 0.9, gravity: 700
+    });
+    this.shell.fx.ring(px, py, { color: '#ff4d6d', from: 4, to: this.cell * 8, life: 0.7, width: 5 });
+    this.shell.fx.setTint(null);
+    this.gravity.on = false;
+    this.shell.gameOver();
+  };
+
+  // ---------- HUD / 成績 ----------
+
+  Snake.prototype.hud = function () {
+    return { gravity: this.gravity.on ? this.gravity.left / GRAVITY_DURATION : null };
+  };
+
+  Snake.prototype.stats = function () {
+    return [['ヘビのながさ', this.snake.length]];
+  };
+
+  // ---------- 描画 ----------
+
+  Snake.prototype.render = function (ctx, w, h) {
+    this.layout(w, h);
+    var cell = this.cell, ox = this.ox, oy = this.oy;
+    var bw = cell * COLS, bh = cell * ROWS;
+    var alpha = this.dead ? 1 : Math.max(0, Math.min(1, this.acc / this.tickDuration()));
+
+    // 盤面
+    ctx.save();
+    roundRect(ctx, ox - 4, oy - 4, bw + 8, bh + 8, 14);
+    ctx.fillStyle = C.board;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = this.gravity.on ? 'rgba(167,139,250,0.85)' : C.boardEdge;
+    if (this.gravity.on) { ctx.shadowColor = C.gapple; ctx.shadowBlur = 16; }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // 盤面外へはみ出さないようにクリップ
+    roundRect(ctx, ox, oy, bw, bh, 10);
+    ctx.clip();
+
+    // グリッド
+    ctx.strokeStyle = C.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var x = 1; x < COLS; x++) { ctx.moveTo(ox + x * cell + 0.5, oy); ctx.lineTo(ox + x * cell + 0.5, oy + bh); }
+    for (var y = 1; y < ROWS; y++) { ctx.moveTo(ox, oy + y * cell + 0.5); ctx.lineTo(ox + bw, oy + y * cell + 0.5); }
+    ctx.stroke();
+
+    if (this.gravity.on) this.drawGravityFlow(ctx, ox, oy, bw, bh);
+    this.drawApple(ctx);
+    this.drawSnake(ctx, alpha);
+    ctx.restore();
+  };
+
+  /** 重力方向へ流れる矢印（どちらに引かれているか一目で分かる） */
+  Snake.prototype.drawGravityFlow = function (ctx, ox, oy, bw, bh) {
+    var g = DIRS[this.gravity.dir];
+    var cell = this.cell;
+    var span = (g.x !== 0 ? bw : bh);
+    var period = cell * 2.2;
+    var shift = (this.t * cell * 3.6) % period;
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.strokeStyle = C.gappleLight;
+    ctx.lineWidth = Math.max(1.5, cell * 0.09);
+    ctx.lineCap = 'round';
+    var lanes = g.x !== 0 ? ROWS : COLS;
+    for (var i = 0; i < lanes; i += 3) {
+      for (var p = -period; p < span + period; p += period) {
+        var d = p + shift * (g.x + g.y > 0 ? 1 : -1);
+        var cx, cy;
+        if (g.x !== 0) { cx = ox + (g.x > 0 ? d : bw - d); cy = oy + (i + 0.5) * cell; }
+        else { cx = ox + (i + 0.5) * cell; cy = oy + (g.y > 0 ? d : bh - d); }
+        var s = cell * 0.3;
+        ctx.beginPath();
+        if (g.x !== 0) {
+          ctx.moveTo(cx - s * g.x, cy - s);
+          ctx.lineTo(cx + s * g.x, cy);
+          ctx.lineTo(cx - s * g.x, cy + s);
+        } else {
+          ctx.moveTo(cx - s, cy - s * g.y);
+          ctx.lineTo(cx, cy + s * g.y);
+          ctx.lineTo(cx + s, cy - s * g.y);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  };
+
+  Snake.prototype.drawApple = function (ctx) {
+    var a = this.apple;
+    if (!a) return;
+    var cell = this.cell;
+    var cx = this.ox + (a.x + 0.5) * cell;
+    var cy = this.oy + (a.y + 0.5) * cell;
+    var pulse = 1 + Math.sin(this.t * (a.gravity ? 7 : 4.5)) * (a.gravity ? 0.12 : 0.07);
+    var r = cell * 0.34 * pulse;
+
+    ctx.save();
+    ctx.shadowColor = a.gravity ? C.gapple : C.apple;
+    ctx.shadowBlur = cell * (a.gravity ? 0.9 : 0.55);
+    ctx.fillStyle = a.gravity ? C.gapple : C.apple;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // ハイライト
+    ctx.fillStyle = a.gravity ? C.gappleLight : C.appleLight;
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.3, cy - r * 0.35, r * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (a.gravity) {
+      // 重力リンゴ: 回転するリング + 方向の矢印
+      var ang = this.t * 2.4;
+      ctx.strokeStyle = C.gappleLight;
+      ctx.lineWidth = Math.max(1.2, cell * 0.07);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.7, ang, ang + Math.PI * 1.2);
+      ctx.stroke();
+      var g = DIRS[a.dir], s = r * 0.55;
+      ctx.beginPath();
+      ctx.lineCap = 'round';
+      ctx.moveTo(cx - g.x * s * 0.2 - (g.y ? s : 0), cy - g.y * s * 0.2 - (g.x ? s : 0));
+      ctx.lineTo(cx + g.x * s, cy + g.y * s);
+      ctx.lineTo(cx - g.x * s * 0.2 + (g.y ? s : 0), cy - g.y * s * 0.2 + (g.x ? s : 0));
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  Snake.prototype.drawSnake = function (ctx, alpha) {
+    var cell = this.cell, ox = this.ox, oy = this.oy;
+    var n = this.snake.length;
+    var size = cell * 0.86, r = cell * 0.3;
+
+    for (var i = n - 1; i >= 0; i--) {
+      var cur = this.snake[i];
+      var pv = this.prev[i] || this.prev[this.prev.length - 1] || cur;
+      var gx = lerp(pv.x, cur.x, alpha);
+      var gy = lerp(pv.y, cur.y, alpha);
+      var cx = ox + (gx + 0.5) * cell;
+      var cy = oy + (gy + 0.5) * cell;
+
+      var k = n > 1 ? i / (n - 1) : 0;
+      var col = i === 0 ? C.head : mixColor(C.body1, C.body2, Math.min(1, k * 1.2));
+      var sz = size;
+      // 生えたての尻尾はふくらみながら出てくる
+      if (this.grew && i === n - 1 && !this.dead) sz = size * (0.35 + 0.65 * alpha);
+      // 死亡時は頭を赤く点滅
+      if (this.dead && i === 0) col = (Math.floor(this.t * 14) % 2) ? '#ff4d6d' : C.head;
+
+      ctx.save();
+      if (i === 0) {
+        ctx.shadowColor = this.gravity.on ? C.gapple : C.head;
+        ctx.shadowBlur = cell * 0.7;
+      }
+      ctx.fillStyle = col;
+      roundRect(ctx, cx - sz / 2, cy - sz / 2, sz, sz, r);
+      ctx.fill();
+      ctx.restore();
+
+      if (i === 0) this.drawEyes(ctx, cx, cy, cell);
+    }
+  };
+
+  Snake.prototype.drawEyes = function (ctx, cx, cy, cell) {
+    var d = DIRS[this.dir];
+    var ex = d.y !== 0 ? cell * 0.19 : 0;
+    var ey = d.x !== 0 ? cell * 0.19 : 0;
+    var fx = d.x * cell * 0.13, fy = d.y * cell * 0.13;
+    var rad = cell * 0.1;
+    ctx.fillStyle = '#08121a';
+    for (var s = -1; s <= 1; s += 2) {
+      ctx.beginPath();
+      ctx.arc(cx + fx + ex * s, cy + fy + ey * s, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+
+  Dopa.registerGame({
+    id: 'snake',
+    title: 'SNAKE',
+    shareName: 'Snake',
+    bg: '#070a12',
+    hint: 'スワイプ / タップで方向転換　PCは ↑↓←→ か WASD',
+    create: function (shell) { return new Snake(shell); }
+  });
+})(window);
+
+Dopa.boot({ game: 'snake' });
+</script>
+</body>
+</html>

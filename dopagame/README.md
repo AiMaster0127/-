@@ -42,12 +42,24 @@
 ## 起動
 
 ```
+# 0. 1ファイルだけで遊ぶ（配布・AirDrop に最適）
+dopagame/snake-standalone.html をブラウザで開くだけ
+
 # 1. そのまま開く（一番速い）
-dopagame/index.html をブラウザで開くだけ
+dopagame フォルダごと落として dopagame/index.html を開く
 
 # 2. PWA（インストール・オフライン）を試す場合はローカルサーバ経由で
 npx http-server dopagame -p 8080
 # → http://localhost:8080/
+```
+
+`index.html` は同じフォルダの `shell/` と `games/` を相対パスで読み込むので、
+**フォルダごと**置く必要がある（`index.html` 単体だと真っ黒な画面になる）。
+1ファイルで完結させたい場合は `snake-standalone.html`（全 CSS/JS 埋め込み済み・約 70KB）を使う。
+
+```bash
+# 分割ファイルを編集したら再生成する
+node dopagame/build-standalone.js
 ```
 
 > `file://` で直接開いた場合、ゲームは完全に動作しますが Service Worker だけはブラウザ仕様で登録されません（自動で判定してスキップします）。インストール可否を確認したいときは http(s) で配信してください。
@@ -57,6 +69,8 @@ npx http-server dopagame -p 8080
 ```
 dopagame/
 ├── index.html            … 起動のみ。HUD や各画面の DOM はシェルが生成する
+├── snake-standalone.html … 全部を1枚に埋め込んだ配布用（build-standalone.js で生成）
+├── build-standalone.js   … 単体HTMLのビルドスクリプト
 ├── manifest.json         … PWA マニフェスト
 ├── sw.js                 … Service Worker（全ファイル precache → キャッシュ優先）
 ├── icons/                … アイコン（PNG / SVG）
@@ -145,7 +159,13 @@ var CACHE = 'dopagame-v2';           // ← 上げる（上げないと古いキ
 var ASSETS = [ …, './games/mygame/mygame.js' ];
 ```
 
-### 4. 動作確認
+### 4. 単体HTMLを作り直す（配布用が必要なら）
+
+```bash
+node dopagame/build-standalone.js   # FILES に追加したゲームを足してから実行
+```
+
+### 5. 動作確認
 
 `index.html?game=mygame` で直接そのゲームを起動できる。
 `Dopa.boot({ game: 'mygame' })` に変えればデフォルトを差し替えられる。
