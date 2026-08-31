@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>ドパ2048（落ち物）｜制限時間つき 2048</title>
+<meta name="description" content="制限時間つきの2048。3秒以内に動かさないと勝手にスライド。お邪魔タイル入り、デイリーシードで全員同じ並び。">
+<meta name="theme-color" content="#12151c">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ドパ2048">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<!-- 共通シェル（/shell/）があれば相乗りする。無ければ何も起きない（本体だけで完結する）。 -->
+<link rel="stylesheet" href="../../shell/shell.css" onerror="this.remove()">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <a class="iconbtn" href="../../" aria-label="ドパゲーム一覧へ戻る">←</a>
+    <h1 class="brand">ドパ<span>2048</span></h1>
+    <div class="topbar-actions">
+      <button class="iconbtn" id="muteBtn" type="button" aria-label="音を消す" aria-pressed="false">🔊</button>
+      <button class="iconbtn" id="helpBtn" type="button" aria-label="遊び方">？</button>
+    </div>
+  </header>
+
+  <div class="chips">
+    <button class="chip" id="modeBtn" type="button">
+      <span class="chip-k">モード</span><span class="chip-v" id="modeChip">タイム 3秒</span>
+    </button>
+    <button class="chip" id="dailyBtn" type="button">
+      <span class="chip-k">シード</span><span class="chip-v" id="seedChip">デイリー</span>
+    </button>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <span class="panel-k">スコア</span>
+      <strong class="panel-v" id="score">0</strong>
+    </div>
+    <div class="panel">
+      <span class="panel-k">ベスト</span>
+      <strong class="panel-v" id="best">0</strong>
+    </div>
+    <button class="panel panel-btn" id="restartBtn" type="button">
+      <span class="panel-k">リセット</span>
+      <strong class="panel-v">↻</strong>
+    </button>
+  </div>
+
+  <div class="timer" id="timerWrap">
+    <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    <span class="timer-text" id="timerText">3.0秒</span>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="board" width="480" height="480" aria-label="2048の盤面"></canvas>
+    <div class="banner" id="banner" role="status" aria-live="polite"></div>
+
+    <!-- スタート -->
+    <div class="overlay" id="overStart" hidden>
+      <div class="sheet">
+        <p class="eyebrow">ドパゲーム 第3弾</p>
+        <h2>ドパ2048<small>落ち物アレンジ</small></h2>
+        <p class="lead">
+          3秒だまってると<b>勝手にスライド</b>します。<br>
+          合体できない<b class="x">✕タイル</b>も混ざります。
+        </p>
+        <p class="seedline">本日のデイリー：<b id="startDate">----</b></p>
+        <div class="btnrow">
+          <button class="btn ghost" id="startModeBtn" type="button">モード切替</button>
+          <button class="btn ghost" id="startDailyBtn" type="button">シード切替</button>
+        </div>
+        <button class="btn primary big" id="startBtn" type="button">はじめる</button>
+        <button class="btn link" id="startHelpBtn" type="button">ルールを見る</button>
+      </div>
+    </div>
+
+    <!-- 2048達成 -->
+    <div class="overlay win" id="overWin" hidden>
+      <div class="sheet">
+        <p class="eyebrow">達成</p>
+        <h2 class="huge">2048</h2>
+        <p class="lead">到達おめでとう。<br>このまま続けて記録を伸ばせます。</p>
+        <dl class="stats">
+          <div><dt>スコア</dt><dd id="winScore">0</dd></div>
+          <div><dt>手数</dt><dd id="winMoves">0</dd></div>
+        </dl>
+        <button class="btn primary big" id="continueBtn" type="button">続ける</button>
+      </div>
+    </div>
+
+    <!-- ゲームオーバー -->
+    <div class="overlay" id="overOver" hidden>
+      <div class="sheet">
+        <p class="eyebrow" id="ovQuip">詰みました。</p>
+        <h2>ゲームオーバー</h2>
+        <dl class="stats big-stats">
+          <div class="wide"><dt>最大タイル</dt><dd id="ovMax">0</dd></div>
+          <div class="wide"><dt>スコア</dt><dd id="ovScore">0</dd></div>
+          <div><dt>手数</dt><dd id="ovMoves">0</dd></div>
+          <div><dt>時間切れ</dt><dd id="ovTimeouts">0</dd></div>
+          <div><dt>✕粉砕</dt><dd id="ovSmashed">0</dd></div>
+        </dl>
+        <label class="sharelabel" for="shareBox">共有テキスト</label>
+        <textarea class="sharebox" id="shareBox" rows="8" readonly spellcheck="false"></textarea>
+        <button class="btn primary" id="copyBtn" type="button">共有テキストをコピー</button>
+        <div class="btnrow">
+          <button class="btn ghost" id="shareBtn" type="button">共有する</button>
+          <button class="btn ghost" id="againBtn" type="button">もう一回</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 遊び方 -->
+    <div class="overlay" id="overHelp" hidden>
+      <div class="sheet">
+        <h2>遊び方</h2>
+        <ul class="rules">
+          <li><b>操作</b>／スマホはスワイプ、PCは矢印キー（WASDも可）。</li>
+          <li><b>基本</b>／同じ数字どうしが合体して倍になる。<b>2048</b>で達成演出。</li>
+          <li><b>制限時間</b>／手番ごとにバーが減る。ゼロで<b>ランダムな方向へ自動スライド</b>。最大タイルが育つほど持ち時間は短くなる。</li>
+          <li><b>✕タイル</b>／一定間隔で1枚混ざる。<b>何とも合体しない</b>が、盤面と一緒には滑る。タイル上の「あとN」が0になると自壊。</li>
+          <li><b>粉砕ボーナス</b>／<b>128以上の合体</b>を決めると、盤上の✕タイルを<b>まとめて粉砕</b>（1枚+50点）。</li>
+          <li><b>デイリーシード</b>／日付（日本時間）でタイルの出現順が全員共通。時間切れの回数が違っても出現順はズレません。</li>
+        </ul>
+        <button class="btn primary" id="helpClose" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <dl class="stats footstats">
+    <div><dt>最大</dt><dd id="max">—</dd></div>
+    <div><dt>手数</dt><dd id="moves">0</dd></div>
+    <div><dt>時間切れ</dt><dd id="timeouts">0</dd></div>
+    <div><dt>✕粉砕</dt><dd id="smashed">0</dd></div>
+  </dl>
+
+</div>
+
+<!-- 共通シェル（/shell/）があれば読み込む。無くてもゲームは単体で動く。 -->
+<script src="../../shell/shell.js" onerror="this.remove()"></script>
+<script src="./js/rng.js"></script>
+<script src="./js/board.js"></script>
+<script src="./js/render.js"></script>
+<script src="./js/audio.js"></script>
+<script src="./js/main.js"></script>
+</body>
+</html>
