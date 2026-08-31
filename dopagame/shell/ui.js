@@ -56,6 +56,21 @@
     top.appendChild(scoreBox);
     top.appendChild(rightBox);
 
+    // コンボ表示
+    this.elCombo = el('div', 'combo');
+    this.elComboN = el('b', 'combo-n', '0');
+    this.elCombo.appendChild(el('span', 'combo-x', '\u00d7'));
+    this.elCombo.appendChild(this.elComboN);
+    this.elCombo.appendChild(el('span', 'combo-label', 'COMBO'));
+
+    // 大当りチャージ
+    this.chargeWrap = el('div', 'charge');
+    this.chargeWrap.appendChild(el('span', 'charge-label', '\u5927\u5f53\u308a\u307e\u3067'));
+    var ctrack = el('div', 'charge-track');
+    this.chargeFill = el('i', 'charge-fill');
+    ctrack.appendChild(this.chargeFill);
+    this.chargeWrap.appendChild(ctrack);
+
     // 重力モードのゲージ
     this.gravWrap = el('div', 'grav');
     this.gravWrap.appendChild(el('span', 'grav-label', '⬇ GRAVITY'));
@@ -64,9 +79,23 @@
     track.appendChild(this.gravFill);
     this.gravWrap.appendChild(track);
 
+    // コンボ（左）とチャージ（右）は同じ行に並べて重ならないようにする
+    var row2 = el('div', 'hud-row2');
+    row2.appendChild(this.elCombo);
+    row2.appendChild(this.chargeWrap);
+
     hud.appendChild(top);
+    hud.appendChild(row2);
     hud.appendChild(this.gravWrap);
     this.stage.appendChild(hud);
+
+    // 大当りバナー
+    this.elBanner = el('div', 'banner');
+    this.elBannerMain = el('b', 'banner-main', '');
+    this.elBannerSub = el('span', 'banner-sub', '');
+    this.elBanner.appendChild(this.elBannerMain);
+    this.elBanner.appendChild(this.elBannerSub);
+    this.stage.appendChild(this.elBanner);
 
     // ---------- タイトル ----------
     var t = el('div', 'screen screen-title');
@@ -156,6 +185,40 @@
     this.btnMute.classList.toggle('off', !!muted);
   };
 
+  /** コンボ表示。0 で非表示 */
+  UI.prototype.setCombo = function (n) {
+    if (!n || n < 2) {
+      this.elCombo.classList.remove('on');
+      return;
+    }
+    this.elComboN.textContent = n;
+    this.elCombo.classList.add('on');
+    this.elCombo.classList.toggle('hot', n >= 8);
+    this.elCombo.classList.remove('bump');
+    void this.elCombo.offsetWidth;
+    this.elCombo.classList.add('bump');
+  };
+
+  /** 大当りチャージ: 0..1。fever=true でフィーバー中の見た目に */
+  UI.prototype.setCharge = function (ratio, fever) {
+    this.chargeFill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, ratio)).toFixed(3) + ')';
+    this.chargeWrap.classList.toggle('full', ratio >= 1);
+    this.chargeWrap.classList.toggle('fever', !!fever);
+  };
+
+  /** 画面中央の大バナー。text=null で消す */
+  UI.prototype.banner = function (text, sub) {
+    if (!text) {
+      this.elBanner.classList.remove('show');
+      return;
+    }
+    this.elBannerMain.textContent = text;
+    this.elBannerSub.textContent = sub || '';
+    this.elBanner.classList.remove('show');
+    void this.elBanner.offsetWidth;
+    this.elBanner.classList.add('show');
+  };
+
   /** 重力ゲージ: 0..1 の残量。null で非表示 */
   UI.prototype.setGravity = function (ratio) {
     if (ratio == null) {
@@ -167,6 +230,8 @@
   };
 
   UI.prototype.hideAll = function () {
+    this.setCombo(0);
+    this.banner(null);
     this.scrTitle.classList.remove('show');
     this.scrOver.classList.remove('show');
     this.scrPause.classList.remove('show');

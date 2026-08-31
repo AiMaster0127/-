@@ -3,7 +3,7 @@
  * 全ファイルを precache して、以後はキャッシュ優先で返す（完全オフライン動作）。
  * ゲームを追加したら ASSETS にファイルを足して CACHE のバージョンを上げること。
  */
-var CACHE = 'dopagame-v1';
+var CACHE = 'dopagame-v2';
 
 var ASSETS = [
   './',

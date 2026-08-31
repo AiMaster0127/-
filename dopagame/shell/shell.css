@@ -207,7 +207,7 @@ canvas { display: block; width: 100%; height: 100%; }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(61, 220, 151, .35));
+  text-shadow: 0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(61, 220, 151, .35);
 }
 .seed-line {
   font-size: calc(var(--u) * 3);
@@ -266,7 +266,12 @@ canvas { display: block; width: 100%; height: 100%; }
 
 /* ---------------- ゲームオーバー: スコアを主役に ---------------- */
 
-.screen-over { background: rgba(4, 6, 12, .82); justify-content: center; }
+.screen-over {
+  background: rgba(4, 6, 12, .9);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  justify-content: center;
+}
 .over-card { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.2); width: 100%; }
 
 .over-label {
@@ -288,7 +293,7 @@ canvas { display: block; width: 100%; height: 100%; }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(61, 220, 151, .45));
+  text-shadow: 0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(61, 220, 151, .45);
 }
 .over-score.hit { animation: hit .4s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes hit {
@@ -364,4 +369,150 @@ canvas { display: block; width: 100%; height: 100%; }
 /* 横向きの PC ではステージの周りに軽い枠を出す */
 @media (min-width: 900px) {
   .stage { box-shadow: 0 0 0 1px rgba(120, 160, 220, .18), 0 40px 120px rgba(0, 0, 0, .75); }
+}
+
+/* ================================================================
+   ドーパミン演出（コンボ / 大当りチャージ / バナー / 画面の気分）
+   ================================================================ */
+
+/* コンボ表示 */
+.hud-row2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2);
+  min-height: calc(var(--u) * 9);
+}
+
+.combo {
+  transform-origin: left center;
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 1);
+  opacity: 0;
+  transition: opacity .12s ease;
+  text-shadow: 0 0 calc(var(--u) * 3) rgba(255, 209, 102, .8), 0 calc(var(--u) * .6) 0 rgba(0, 0, 0, .6);
+  pointer-events: none;
+}
+.combo.on { opacity: 1; }
+.combo-x { font-size: calc(var(--u) * 4.2); font-weight: 900; color: var(--gold); }
+.combo-n {
+  font-size: calc(var(--u) * 9);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.combo-label {
+  font-size: calc(var(--u) * 3);
+  font-weight: 900;
+  letter-spacing: .2em;
+  color: #fff5d6;
+}
+.combo.hot .combo-n, .combo.hot .combo-x {
+  color: #fff;
+  animation: comboflash .16s steps(2) infinite;
+}
+@keyframes comboflash { 50% { color: var(--danger); } }
+.combo.bump { animation: combobump .28s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes combobump {
+  0% { transform: scale(1.5) rotate(-4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* 大当りチャージゲージ */
+.charge { width: calc(var(--u) * 44); flex: none; }
+.charge-label {
+  display: block;
+  text-align: right;
+  font-size: calc(var(--u) * 2.5);
+  font-weight: 900;
+  letter-spacing: .18em;
+  color: #ffe9a8;
+  opacity: .8;
+}
+.charge-track {
+  margin-top: calc(var(--u) * .8);
+  height: calc(var(--u) * 1.8);
+  border-radius: 999px;
+  background: rgba(255, 209, 102, .18);
+  overflow: hidden;
+}
+.charge-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #ffb347, var(--gold), #fff3c4);
+  transition: transform .18s cubic-bezier(.2, 1.5, .4, 1);
+}
+.charge.full .charge-track { box-shadow: 0 0 calc(var(--u) * 4) var(--gold); }
+.charge.fever .charge-fill {
+  background: linear-gradient(90deg, #ff4d6d, #ffd166, #3ddc97, #8ad4ff, #a78bfa, #ff4d6d);
+  background-size: 300% 100%;
+  animation: rainbowslide .6s linear infinite;
+}
+@keyframes rainbowslide { to { background-position: -300% 0; } }
+
+/* 大当りバナー */
+.banner {
+  position: absolute;
+  left: 0; right: 0;
+  top: 30%;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.banner.show { display: flex; animation: bannerin 2.6s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+.banner-main {
+  font-size: calc(var(--u) * 26);
+  font-weight: 900;
+  letter-spacing: .04em;
+  line-height: 1;
+  color: #fff6d5;
+  -webkit-text-stroke: calc(var(--u) * .9) #6a3b00;
+  text-shadow:
+    0 0 calc(var(--u) * 6) var(--gold),
+    0 calc(var(--u) * 1.6) 0 #b06a00;
+}
+.banner-sub {
+  margin-top: calc(var(--u) * 1.5);
+  font-size: calc(var(--u) * 4.4);
+  font-weight: 900;
+  letter-spacing: .3em;
+  color: #fff;
+  text-shadow: 0 0 calc(var(--u) * 4) var(--danger);
+}
+@keyframes bannerin {
+  0% { transform: scale(.2) rotate(-14deg); opacity: 0; }
+  12% { transform: scale(1.25) rotate(3deg); opacity: 1; }
+  20% { transform: scale(1) rotate(-1deg); }
+  26% { transform: scale(1.08) rotate(1deg); }
+  70% { transform: scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.6) rotate(0deg); opacity: 0; }
+}
+
+/* 画面全体の「気分」。canvas に直接フィルタを掛けるのが一番安い */
+.stage.mood-fever canvas { animation: huecycle .9s linear infinite; }
+@keyframes huecycle {
+  from { filter: hue-rotate(0deg) saturate(1.5) contrast(1.1); }
+  to { filter: hue-rotate(360deg) saturate(1.5) contrast(1.1); }
+}
+.stage.mood-hot canvas { animation: hotpulse .22s steps(2) infinite; }
+@keyframes hotpulse {
+  0% { filter: saturate(1.6) brightness(1.15); }
+  50% { filter: saturate(2.4) brightness(1.4) hue-rotate(-12deg); }
+}
+.stage.mood-gravity canvas { filter: saturate(1.25) contrast(1.05); }
+
+.stage.mood-fever { box-shadow: 0 0 0 3px var(--gold), 0 0 calc(var(--u) * 14) rgba(255, 209, 102, .75); }
+.stage.mood-hot { box-shadow: 0 0 0 2px var(--danger), 0 0 calc(var(--u) * 10) rgba(255, 77, 109, .6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .combo.bump, .banner.show, .combo.hot .combo-n, .combo.hot .combo-x,
+  .charge.fever .charge-fill, .stage.mood-fever canvas, .stage.mood-hot canvas { animation: none; }
+  .banner.show { display: flex; }
 }

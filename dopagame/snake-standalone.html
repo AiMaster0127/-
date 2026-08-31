@@ -219,7 +219,7 @@ canvas { display: block; width: 100%; height: 100%; }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(61, 220, 151, .35));
+  text-shadow: 0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(61, 220, 151, .35);
 }
 .seed-line {
   font-size: calc(var(--u) * 3);
@@ -278,7 +278,12 @@ canvas { display: block; width: 100%; height: 100%; }
 
 /* ---------------- ゲームオーバー: スコアを主役に ---------------- */
 
-.screen-over { background: rgba(4, 6, 12, .82); justify-content: center; }
+.screen-over {
+  background: rgba(4, 6, 12, .9);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  justify-content: center;
+}
 .over-card { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.2); width: 100%; }
 
 .over-label {
@@ -300,7 +305,7 @@ canvas { display: block; width: 100%; height: 100%; }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(61, 220, 151, .45));
+  text-shadow: 0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(61, 220, 151, .45);
 }
 .over-score.hit { animation: hit .4s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes hit {
@@ -376,6 +381,152 @@ canvas { display: block; width: 100%; height: 100%; }
 /* 横向きの PC ではステージの周りに軽い枠を出す */
 @media (min-width: 900px) {
   .stage { box-shadow: 0 0 0 1px rgba(120, 160, 220, .18), 0 40px 120px rgba(0, 0, 0, .75); }
+}
+
+/* ================================================================
+   ドーパミン演出（コンボ / 大当りチャージ / バナー / 画面の気分）
+   ================================================================ */
+
+/* コンボ表示 */
+.hud-row2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2);
+  min-height: calc(var(--u) * 9);
+}
+
+.combo {
+  transform-origin: left center;
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 1);
+  opacity: 0;
+  transition: opacity .12s ease;
+  text-shadow: 0 0 calc(var(--u) * 3) rgba(255, 209, 102, .8), 0 calc(var(--u) * .6) 0 rgba(0, 0, 0, .6);
+  pointer-events: none;
+}
+.combo.on { opacity: 1; }
+.combo-x { font-size: calc(var(--u) * 4.2); font-weight: 900; color: var(--gold); }
+.combo-n {
+  font-size: calc(var(--u) * 9);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.combo-label {
+  font-size: calc(var(--u) * 3);
+  font-weight: 900;
+  letter-spacing: .2em;
+  color: #fff5d6;
+}
+.combo.hot .combo-n, .combo.hot .combo-x {
+  color: #fff;
+  animation: comboflash .16s steps(2) infinite;
+}
+@keyframes comboflash { 50% { color: var(--danger); } }
+.combo.bump { animation: combobump .28s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes combobump {
+  0% { transform: scale(1.5) rotate(-4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* 大当りチャージゲージ */
+.charge { width: calc(var(--u) * 44); flex: none; }
+.charge-label {
+  display: block;
+  text-align: right;
+  font-size: calc(var(--u) * 2.5);
+  font-weight: 900;
+  letter-spacing: .18em;
+  color: #ffe9a8;
+  opacity: .8;
+}
+.charge-track {
+  margin-top: calc(var(--u) * .8);
+  height: calc(var(--u) * 1.8);
+  border-radius: 999px;
+  background: rgba(255, 209, 102, .18);
+  overflow: hidden;
+}
+.charge-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #ffb347, var(--gold), #fff3c4);
+  transition: transform .18s cubic-bezier(.2, 1.5, .4, 1);
+}
+.charge.full .charge-track { box-shadow: 0 0 calc(var(--u) * 4) var(--gold); }
+.charge.fever .charge-fill {
+  background: linear-gradient(90deg, #ff4d6d, #ffd166, #3ddc97, #8ad4ff, #a78bfa, #ff4d6d);
+  background-size: 300% 100%;
+  animation: rainbowslide .6s linear infinite;
+}
+@keyframes rainbowslide { to { background-position: -300% 0; } }
+
+/* 大当りバナー */
+.banner {
+  position: absolute;
+  left: 0; right: 0;
+  top: 30%;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.banner.show { display: flex; animation: bannerin 2.6s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+.banner-main {
+  font-size: calc(var(--u) * 26);
+  font-weight: 900;
+  letter-spacing: .04em;
+  line-height: 1;
+  color: #fff6d5;
+  -webkit-text-stroke: calc(var(--u) * .9) #6a3b00;
+  text-shadow:
+    0 0 calc(var(--u) * 6) var(--gold),
+    0 calc(var(--u) * 1.6) 0 #b06a00;
+}
+.banner-sub {
+  margin-top: calc(var(--u) * 1.5);
+  font-size: calc(var(--u) * 4.4);
+  font-weight: 900;
+  letter-spacing: .3em;
+  color: #fff;
+  text-shadow: 0 0 calc(var(--u) * 4) var(--danger);
+}
+@keyframes bannerin {
+  0% { transform: scale(.2) rotate(-14deg); opacity: 0; }
+  12% { transform: scale(1.25) rotate(3deg); opacity: 1; }
+  20% { transform: scale(1) rotate(-1deg); }
+  26% { transform: scale(1.08) rotate(1deg); }
+  70% { transform: scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.6) rotate(0deg); opacity: 0; }
+}
+
+/* 画面全体の「気分」。canvas に直接フィルタを掛けるのが一番安い */
+.stage.mood-fever canvas { animation: huecycle .9s linear infinite; }
+@keyframes huecycle {
+  from { filter: hue-rotate(0deg) saturate(1.5) contrast(1.1); }
+  to { filter: hue-rotate(360deg) saturate(1.5) contrast(1.1); }
+}
+.stage.mood-hot canvas { animation: hotpulse .22s steps(2) infinite; }
+@keyframes hotpulse {
+  0% { filter: saturate(1.6) brightness(1.15); }
+  50% { filter: saturate(2.4) brightness(1.4) hue-rotate(-12deg); }
+}
+.stage.mood-gravity canvas { filter: saturate(1.25) contrast(1.05); }
+
+.stage.mood-fever { box-shadow: 0 0 0 3px var(--gold), 0 0 calc(var(--u) * 14) rgba(255, 209, 102, .75); }
+.stage.mood-hot { box-shadow: 0 0 0 2px var(--danger), 0 0 calc(var(--u) * 10) rgba(255, 77, 109, .6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .combo.bump, .banner.show, .combo.hot .combo-n, .combo.hot .combo-x,
+  .charge.fever .charge-fill, .stage.mood-fever canvas, .stage.mood-hot canvas { animation: none; }
+  .banner.show { display: flex; }
 }
 
 </style>
@@ -572,7 +723,15 @@ canvas { display: block; width: 100%; height: 100%; }
     }
     this.master = this.ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.55;
-    this.master.connect(this.ctx.destination);
+    // 音を大量に重ねても割れないようにリミッターを噛ませる
+    var comp = this.ctx.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.knee.value = 12;
+    comp.ratio.value = 12;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.18;
+    this.master.connect(comp);
+    comp.connect(this.ctx.destination);
     return this.ctx;
   };
 
@@ -647,17 +806,74 @@ canvas { display: block; width: 100%; height: 100%; }
     src.stop(t0 + dur + 0.02);
   };
 
+  /** 音階を並べて鳴らす（ファンファーレ用） */
+  Sfx.prototype.arp = function (freqs, step, o) {
+    o = o || {};
+    for (var i = 0; i < freqs.length; i++) {
+      this.tone({
+        type: o.type || 'square', freq: freqs[i], dur: o.dur || 0.11,
+        vol: o.vol == null ? 0.22 : o.vol, delay: (o.delay || 0) + i * step
+      });
+    }
+  };
+
   /** 名前つきプリセット */
   Sfx.prototype.play = function (name, arg) {
     switch (name) {
       case 'eat': {
         // 連続で食べるほど音程が上がる（コンボの気持ちよさ）
-        var step = Math.min(12, arg || 0);
+        var step = Math.min(24, arg || 0);
         var base = 620 * Math.pow(2, step / 19);
         this.tone({ type: 'square', freq: base, to: base * 1.5, dur: 0.09, vol: 0.28, slide: 'exp' });
         this.tone({ type: 'triangle', freq: base * 2, to: base * 3, dur: 0.07, vol: 0.14, delay: 0.02, slide: 'exp' });
+        // コンボが乗るほど音を重ねる（うるさいほど気持ちいい）
+        if (step >= 3) this.play('coin', step);
+        if (step >= 6) this.tone({ type: 'sawtooth', freq: base * 0.5, to: base, dur: 0.12, vol: 0.12, slide: 'exp' });
+        if (step >= 9) this.play('bell', step);
+        if (step >= 12) this.play('kick');
         break;
       }
+      case 'coin': {
+        var c = 988 * Math.pow(2, Math.min(12, arg || 0) / 24);
+        this.tone({ type: 'square', freq: c, dur: 0.05, vol: 0.16 });
+        this.tone({ type: 'square', freq: c * 1.5, dur: 0.14, vol: 0.16, delay: 0.05 });
+        break;
+      }
+      case 'bell': {
+        var b = 1568 * Math.pow(2, Math.min(12, arg || 0) / 30);
+        this.tone({ type: 'triangle', freq: b, dur: 0.3, vol: 0.14 });
+        this.tone({ type: 'triangle', freq: b * 1.5, dur: 0.24, vol: 0.09, delay: 0.01 });
+        break;
+      }
+      case 'kick':
+        this.tone({ type: 'sine', freq: 180, to: 42, dur: 0.16, vol: 0.34, slide: 'exp' });
+        this.noise({ freq: 2400, to: 400, dur: 0.05, vol: 0.12, q: 0.6 });
+        break;
+      case 'siren': {
+        // 上下に揺れるサイレン（パチンコの予告音）
+        var n = 5;
+        for (var i = 0; i < n; i++) {
+          this.tone({ type: 'sawtooth', freq: 760, to: 1240, dur: 0.11, vol: 0.13, delay: i * 0.22, slide: 'exp' });
+          this.tone({ type: 'sawtooth', freq: 1240, to: 760, dur: 0.11, vol: 0.13, delay: i * 0.22 + 0.11, slide: 'exp' });
+        }
+        break;
+      }
+      case 'riser':
+        this.tone({ type: 'sawtooth', freq: 180, to: 2400, dur: 0.9, vol: 0.16, slide: 'exp' });
+        this.noise({ freq: 300, to: 6000, dur: 0.9, vol: 0.14, q: 0.8 });
+        break;
+      case 'jackpot':
+        // 大当りファンファーレ
+        this.arp([523, 659, 784, 1046, 1318, 1568, 2093], 0.07, { vol: 0.24 });
+        this.arp([392, 523, 659, 784, 1046, 1318, 1568], 0.07, { vol: 0.16, type: 'triangle', delay: 0.02 });
+        this.noise({ freq: 5000, to: 600, dur: 0.7, vol: 0.2, q: 0.4, delay: 0.45 });
+        this.tone({ type: 'square', freq: 2093, dur: 0.5, vol: 0.22, delay: 0.5 });
+        this.tone({ type: 'square', freq: 1568, dur: 0.5, vol: 0.18, delay: 0.5 });
+        break;
+      case 'glitch':
+        this.noise({ freq: 3000, to: 200, dur: 0.16, vol: 0.2, q: 3, filter: 'bandpass' });
+        this.tone({ type: 'square', freq: 90 + Math.random() * 600, to: 60, dur: 0.12, vol: 0.14 });
+        break;
       case 'gravity':
         this.tone({ type: 'sawtooth', freq: 180, to: 70, dur: 0.5, vol: 0.22, slide: 'exp' });
         this.tone({ type: 'square', freq: 900, to: 300, dur: 0.28, vol: 0.12, slide: 'exp' });
@@ -684,6 +900,9 @@ canvas { display: block; width: 100%; height: 100%; }
       case 'ui':
         this.tone({ type: 'square', freq: 880, to: 1180, dur: 0.05, vol: 0.14, slide: 'exp' });
         break;
+      case 'feverEnd':
+        this.arp([1568, 1318, 1046, 784], 0.06, { vol: 0.16, type: 'triangle' });
+        break;
       case 'turn':
         this.tone({ type: 'triangle', freq: 420, dur: 0.035, vol: 0.06 });
         break;
@@ -696,23 +915,45 @@ canvas { display: block; width: 100%; height: 100%; }
 /* ===== shell/fx.js ===== */
 /*!
  * ドパゲーム シェル: fx.js
- * 「ジュース感」担当。画面シェイク / パーティクル / 衝撃波リング /
- * フラッシュ / 画面ティント / フローティングテキスト。
+ * 「ジュース感」担当。全ゲームから使える演出のかたまり。
+ *   カメラ（シェイク / ズームパンチ / 回転キック）
+ *   パーティクル / 紙吹雪 / 衝撃波リング / フローティングテキスト
+ *   フラッシュ / ストロボ / 画面ティント / 集中線 / デカ文字
+ *   ポストエフェクト（残像スメア / スライスグリッチ / 二重像）
  * 座標は canvas の CSS ピクセル空間（shell が DPR を吸収済み）。
  */
 (function (global) {
   'use strict';
   var Dopa = global.Dopa || (global.Dopa = {});
 
+  var GARBLE = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF#$%&@!?×÷█▓▒░';
+
   function FX() {
-    this.trauma = 0;          // 0..1 シェイク量（二乗して使う）
-    this.shakeMax = 26;
+    this.trauma = 0;
+    this.shakeMax = 30;
     this.particles = [];
     this.rings = [];
     this.texts = [];
     this.flashes = [];
-    this.tint = null;         // {color, alpha}
-    this.ox = 0; this.oy = 0; // 現在のシェイクオフセット
+    this.hypes = [];
+    this.tint = null;
+    this.ox = 0; this.oy = 0;
+
+    // カメラ
+    this.zoom = 1;
+    this.rot = 0;
+
+    // ポストエフェクト
+    this.glitchT = 0; this.glitchDur = 0; this.glitchAmt = 0;
+    this.smearT = 0; this.smearDur = 0; this.smearAmt = 0;
+
+    // 全画面演出
+    this.strobe = null;
+    this.linesT = 0; this.linesDur = 0; this.linesColor = '#fff';
+    this.garbleT = 0; this.garbleDur = 0; this.garbleN = 0;
+
+    this.maxParticles = 900;
+    this._frame = 0;
     this.reduced = false;
     try {
       this.reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -725,17 +966,35 @@ canvas { display: block; width: 100%; height: 100%; }
     this.rings.length = 0;
     this.texts.length = 0;
     this.flashes.length = 0;
+    this.hypes.length = 0;
     this.tint = null;
     this.ox = this.oy = 0;
+    this.zoom = 1; this.rot = 0;
+    this.glitchT = this.smearT = this.linesT = this.garbleT = 0;
+    this.strobe = null;
   };
 
-  /** 画面を揺らす（0.0〜1.0 程度） */
+  // ---------- カメラ ----------
+
   FX.prototype.shake = function (amount) {
     if (this.reduced) amount *= 0.3;
     this.trauma = Math.min(1, this.trauma + amount);
   };
 
-  /** パーティクルを撒く */
+  /** ズームパンチ（0.06 くらいで気持ちいい） */
+  FX.prototype.punch = function (amount) {
+    if (this.reduced) amount *= 0.3;
+    this.zoom = Math.min(1.35, this.zoom + amount);
+  };
+
+  /** 回転キック（ラジアン） */
+  FX.prototype.kick = function (amount) {
+    if (this.reduced) return;
+    this.rot += amount;
+  };
+
+  // ---------- 粒子まわり ----------
+
   FX.prototype.burst = function (x, y, opts) {
     opts = opts || {};
     var n = opts.count || 14;
@@ -743,7 +1002,9 @@ canvas { display: block; width: 100%; height: 100%; }
     var speed = opts.speed || 240;
     var spread = opts.spread == null ? Math.PI * 2 : opts.spread;
     var angle0 = opts.angle == null ? 0 : opts.angle;
-    if (this.particles.length > 420) this.particles.splice(0, this.particles.length - 420);
+    if (this.particles.length > this.maxParticles) {
+      this.particles.splice(0, this.particles.length - this.maxParticles);
+    }
     for (var i = 0; i < n; i++) {
       var a = angle0 + (spread >= Math.PI * 2 ? Math.random() * Math.PI * 2 : (Math.random() - 0.5) * spread);
       var s = speed * (0.35 + Math.random() * 0.85);
@@ -755,30 +1016,44 @@ canvas { display: block; width: 100%; height: 100%; }
         color: colors[(Math.random() * colors.length) | 0],
         grav: opts.gravity == null ? 520 : opts.gravity,
         drag: opts.drag == null ? 1.9 : opts.drag,
-        square: opts.square !== false
+        square: opts.square !== false,
+        rot: opts.confetti ? Math.random() * Math.PI : 0,
+        vrot: opts.confetti ? (Math.random() - 0.5) * 22 : 0,
+        wide: !!opts.confetti
       });
     }
   };
 
-  /** 衝撃波リング */
+  /** 上から降ってくる紙吹雪 */
+  FX.prototype.confetti = function (w, count, colors) {
+    for (var i = 0; i < count; i++) {
+      this.particles.push({
+        x: Math.random() * w, y: -10 - Math.random() * 60,
+        vx: (Math.random() - 0.5) * 90, vy: 120 + Math.random() * 260,
+        life: 0, max: 1.6 + Math.random() * 1.2,
+        size: 5 + Math.random() * 7,
+        color: colors[(Math.random() * colors.length) | 0],
+        grav: 130, drag: 0.4, square: true,
+        rot: Math.random() * Math.PI, vrot: (Math.random() - 0.5) * 16, wide: true
+      });
+    }
+  };
+
   FX.prototype.ring = function (x, y, opts) {
     opts = opts || {};
     this.rings.push({
       x: x, y: y, life: 0,
       max: opts.life || 0.42,
-      from: opts.from || 4,
-      to: opts.to || 90,
+      from: opts.from || 4, to: opts.to || 90,
       color: opts.color || '#ffffff',
       width: opts.width || 3
     });
   };
 
-  /** 一瞬の全画面フラッシュ */
   FX.prototype.flash = function (color, alpha, dur) {
     this.flashes.push({ color: color || '#ffffff', a: alpha == null ? 0.5 : alpha, life: 0, max: dur || 0.25 });
   };
 
-  /** ふわっと上がるテキスト（+1 など） */
   FX.prototype.float = function (x, y, text, opts) {
     opts = opts || {};
     this.texts.push({
@@ -786,17 +1061,68 @@ canvas { display: block; width: 100%; height: 100%; }
       max: opts.life || 0.8,
       color: opts.color || '#ffffff',
       size: opts.size || 22,
-      vy: opts.vy == null ? -70 : opts.vy
+      vy: opts.vy == null ? -70 : opts.vy,
+      spin: opts.spin ? (Math.random() - 0.5) * 0.5 : 0
     });
   };
 
-  /** 画面全体の色味（重力モードなどの状態表現）。null で解除 */
+  /** 画面中央にデカ文字（「激アツ」「大当り」など） */
+  FX.prototype.hype = function (text, opts) {
+    opts = opts || {};
+    this.hypes.push({
+      text: text, life: 0, max: opts.life || 0.9,
+      color: opts.color || '#ffd166',
+      sub: opts.sub || null,
+      angle: opts.angle == null ? -0.06 : opts.angle,
+      scale: opts.scale || 1
+    });
+  };
+
   FX.prototype.setTint = function (color, alpha) {
     this.tint = color ? { color: color, alpha: alpha == null ? 0.15 : alpha } : null;
   };
 
+  /** 色が入れ替わり続けるストロボ */
+  FX.prototype.strobeFor = function (colors, dur, hz, alpha) {
+    if (this.reduced) return;
+    this.strobe = { colors: colors, t: 0, dur: dur, hz: hz || 14, alpha: alpha == null ? 0.3 : alpha };
+  };
+
+  /** 集中線 */
+  FX.prototype.speedLines = function (color, dur) {
+    if (this.reduced) return;
+    this.linesColor = color || '#ffffff';
+    this.linesDur = dur || 0.5;
+    this.linesT = this.linesDur;
+  };
+
+  /** 画面が壊れたようなスライスずれ + 二重像 */
+  FX.prototype.glitch = function (amount, dur) {
+    if (this.reduced) return;
+    this.glitchAmt = Math.max(this.glitchAmt, amount);
+    this.glitchDur = dur || 0.3;
+    this.glitchT = this.glitchDur;
+  };
+
+  /** 残像（フィーバー中の飽和した見た目をつくる） */
+  FX.prototype.smear = function (amount, dur) {
+    if (this.reduced) return;
+    this.smearAmt = amount;
+    this.smearDur = dur || 0.3;
+    this.smearT = this.smearDur;
+  };
+
+  /** 文字化けノイズ */
+  FX.prototype.garble = function (n, dur) {
+    if (this.reduced) return;
+    this.garbleN = n;
+    this.garbleDur = dur || 0.35;
+    this.garbleT = this.garbleDur;
+  };
+
+  // ---------- 更新 ----------
+
   FX.prototype.update = function (dt) {
-    // シェイク減衰
     this.trauma = Math.max(0, this.trauma - dt * 1.8);
     var s = this.trauma * this.trauma * this.shakeMax;
     if (s > 0.01) {
@@ -806,6 +1132,11 @@ canvas { display: block; width: 100%; height: 100%; }
       this.ox = this.oy = 0;
     }
 
+    // カメラのばね戻し
+    var k = Math.min(1, dt * 11);
+    this.zoom += (1 - this.zoom) * k;
+    this.rot += (0 - this.rot) * k;
+
     var i, p;
     for (i = this.particles.length - 1; i >= 0; i--) {
       p = this.particles[i];
@@ -814,6 +1145,7 @@ canvas { display: block; width: 100%; height: 100%; }
       var d = Math.max(0, 1 - p.drag * dt);
       p.vx *= d; p.vy = p.vy * d + p.grav * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.vrot) p.rot += p.vrot * dt;
     }
     for (i = this.rings.length - 1; i >= 0; i--) {
       this.rings[i].life += dt;
@@ -826,71 +1158,228 @@ canvas { display: block; width: 100%; height: 100%; }
       t.vy *= Math.max(0, 1 - 2.2 * dt);
       if (t.life >= t.max) this.texts.splice(i, 1);
     }
+    for (i = this.hypes.length - 1; i >= 0; i--) {
+      this.hypes[i].life += dt;
+      if (this.hypes[i].life >= this.hypes[i].max) this.hypes.splice(i, 1);
+    }
     for (i = this.flashes.length - 1; i >= 0; i--) {
       this.flashes[i].life += dt;
       if (this.flashes[i].life >= this.flashes[i].max) this.flashes.splice(i, 1);
     }
+    if (this.strobe) {
+      this.strobe.t += dt;
+      if (this.strobe.t >= this.strobe.dur) this.strobe = null;
+    }
+    this.glitchT = Math.max(0, this.glitchT - dt);
+    this.smearT = Math.max(0, this.smearT - dt);
+    this.linesT = Math.max(0, this.linesT - dt);
+    this.garbleT = Math.max(0, this.garbleT - dt);
   };
 
-  /** ゲーム描画の前に呼ぶ（シェイク適用）。ctx.save() 済みであること */
-  FX.prototype.applyShake = function (ctx) {
+  // ---------- 描画 ----------
+
+  /** ゲーム描画の前に呼ぶ。ctx.save() 済みであること */
+  FX.prototype.applyCamera = function (ctx, w, h) {
+    if (this.zoom !== 1 || this.rot !== 0) {
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(this.rot);
+      ctx.scale(this.zoom, this.zoom);
+      ctx.translate(-w / 2, -h / 2);
+    }
     if (this.ox || this.oy) ctx.translate(this.ox, this.oy);
   };
+  FX.prototype.applyShake = FX.prototype.applyCamera; // 旧名
 
-  /** ゲームの上に重ねる粒子系 */
   FX.prototype.drawParticles = function (ctx) {
-    var i, p;
+    var i;
     ctx.save();
     for (i = 0; i < this.rings.length; i++) {
       var r = this.rings[i];
-      var k = r.life / r.max;
-      var rad = r.from + (r.to - r.from) * (1 - Math.pow(1 - k, 3));
-      ctx.globalAlpha = (1 - k) * 0.85;
+      var rk = r.life / r.max;
+      var rad = r.from + (r.to - r.from) * (1 - Math.pow(1 - rk, 3));
+      ctx.globalAlpha = (1 - rk) * 0.85;
       ctx.strokeStyle = r.color;
-      ctx.lineWidth = r.width * (1 - k * 0.6);
+      ctx.lineWidth = r.width * (1 - rk * 0.6);
       ctx.beginPath();
       ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
       ctx.stroke();
     }
     for (i = 0; i < this.particles.length; i++) {
-      p = this.particles[i];
+      var p = this.particles[i];
       var a = 1 - p.life / p.max;
       ctx.globalAlpha = a;
       ctx.fillStyle = p.color;
       var sz = p.size * (0.4 + a * 0.8);
-      if (p.square) ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
-      else { ctx.beginPath(); ctx.arc(p.x, p.y, sz / 2, 0, Math.PI * 2); ctx.fill(); }
+      if (p.rot) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillRect(-sz / 2, -sz / 4, sz, p.wide ? sz * 0.5 : sz);
+        ctx.restore();
+      } else if (p.square) {
+        ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, sz / 2, 0, Math.PI * 2); ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
     for (i = 0; i < this.texts.length; i++) {
       var t = this.texts[i];
       var tk = t.life / t.max;
+      ctx.save();
       ctx.globalAlpha = tk < 0.15 ? tk / 0.15 : 1 - Math.pow((tk - 0.15) / 0.85, 2);
+      ctx.translate(t.x, t.y);
+      if (t.spin) ctx.rotate(t.spin * tk);
+      var pop = tk < 0.2 ? 0.6 + (tk / 0.2) * 0.55 : 1.15 - tk * 0.15;
+      ctx.scale(pop, pop);
       ctx.font = '900 ' + t.size + 'px system-ui, -apple-system, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-      ctx.strokeText(t.text, t.x, t.y);
+      ctx.lineWidth = Math.max(3, t.size * 0.16);
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+      ctx.strokeText(t.text, 0, 0);
       ctx.fillStyle = t.color;
-      ctx.fillText(t.text, t.x, t.y);
+      ctx.fillText(t.text, 0, 0);
+      ctx.restore();
     }
     ctx.restore();
   };
 
-  /** 最前面の色レイヤ（ティント + フラッシュ） */
+  /** 最前面のレイヤ（ティント / ストロボ / フラッシュ / 集中線 / デカ文字 / ノイズ） */
   FX.prototype.drawOverlays = function (ctx, w, h) {
+    var i;
     ctx.save();
+
     if (this.tint && this.tint.alpha > 0.001) {
       ctx.globalAlpha = this.tint.alpha;
       ctx.fillStyle = this.tint.color;
       ctx.fillRect(0, 0, w, h);
     }
-    for (var i = 0; i < this.flashes.length; i++) {
+
+    if (this.strobe) {
+      var s = this.strobe;
+      var idx = Math.floor(s.t * s.hz) % s.colors.length;
+      ctx.globalAlpha = s.alpha * (1 - s.t / s.dur);
+      ctx.fillStyle = s.colors[idx];
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    for (i = 0; i < this.flashes.length; i++) {
       var f = this.flashes[i];
       ctx.globalAlpha = f.a * (1 - f.life / f.max);
       ctx.fillStyle = f.color;
       ctx.fillRect(0, 0, w, h);
+    }
+
+    // 集中線
+    if (this.linesT > 0) {
+      var lk = this.linesT / this.linesDur;
+      ctx.globalAlpha = lk * 0.55;
+      ctx.strokeStyle = this.linesColor;
+      var cx = w / 2, cy = h / 2, rmax = Math.hypot(w, h);
+      for (i = 0; i < 40; i++) {
+        var ang = (i / 40) * Math.PI * 2 + (1 - lk) * 0.4;
+        var inner = rmax * (0.30 + Math.random() * 0.18);
+        ctx.lineWidth = 1 + Math.random() * 5;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
+        ctx.lineTo(cx + Math.cos(ang) * rmax, cy + Math.sin(ang) * rmax);
+        ctx.stroke();
+      }
+    }
+
+    // デカ文字
+    for (i = 0; i < this.hypes.length; i++) {
+      var hy = this.hypes[i];
+      var hk = hy.life / hy.max;
+      var inScale = hk < 0.18 ? 0.3 + (hk / 0.18) * 0.95 : 1.25 - Math.min(0.25, (hk - 0.18) * 0.6);
+      ctx.save();
+      ctx.globalAlpha = hk > 0.75 ? (1 - hk) / 0.25 : 1;
+      ctx.translate(w / 2, h * 0.42);
+      ctx.rotate(hy.angle + Math.sin(hk * 40) * 0.02);
+      ctx.scale(inScale * hy.scale, inScale * hy.scale);
+      var size = w * 0.19;
+      ctx.font = '900 ' + size + 'px system-ui, -apple-system, "Hiragino Kaku Gothic ProN", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = size * 0.16;
+      ctx.strokeStyle = '#000';
+      ctx.strokeText(hy.text, 0, 0);
+      ctx.fillStyle = hy.color;
+      ctx.fillText(hy.text, 0, 0);
+      if (hy.sub) {
+        ctx.font = '900 ' + (size * 0.32) + 'px system-ui, sans-serif';
+        ctx.lineWidth = size * 0.06;
+        ctx.strokeText(hy.sub, 0, size * 0.72);
+        ctx.fillText(hy.sub, 0, size * 0.72);
+      }
+      ctx.restore();
+    }
+
+    // 文字化けノイズ
+    if (this.garbleT > 0) {
+      ctx.globalAlpha = 0.5 + Math.random() * 0.4;
+      ctx.font = '900 ' + (w * 0.055) + 'px ui-monospace, Menlo, Consolas, monospace';
+      ctx.textAlign = 'left';
+      for (i = 0; i < this.garbleN; i++) {
+        var str = '';
+        for (var c = 0; c < 3 + ((Math.random() * 7) | 0); c++) {
+          str += GARBLE.charAt((Math.random() * GARBLE.length) | 0);
+        }
+        ctx.fillStyle = ['#ff3b6b', '#3ddc97', '#8ad4ff', '#ffffff'][(Math.random() * 4) | 0];
+        ctx.fillText(str, Math.random() * w * 0.85, Math.random() * h);
+      }
+    }
+
+    ctx.restore();
+  };
+
+  /**
+   * ポストエフェクト。canvas 自身を読み直して重ねる。
+   * ctx の変換は DPR スケールのみが入っている前提。
+   */
+  FX.prototype.post = function (ctx, canvas, w, h, dpr) {
+    if (this.smearT <= 0 && this.glitchT <= 0) return;
+    this._frame++;
+    ctx.save();
+
+    // 残像: 少し拡大した自分自身を加算合成
+    // キャンバスの読み直しは重いので 2 フレームに 1 回だけ（見た目はほぼ同じ）
+    if (this.smearT > 0 && (this._frame & 1) === 0) {
+      var sk = this.smearT / this.smearDur;
+      var gscale = 1 + 0.035 * this.smearAmt;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.30 * this.smearAmt * sk;
+      ctx.drawImage(canvas,
+        0, 0, canvas.width, canvas.height,
+        -w * (gscale - 1) / 2, -h * (gscale - 1) / 2, w * gscale, h * gscale);
+    }
+
+    // グリッチ: 二重像 + 横スライスのずれ
+    if (this.glitchT > 0) {
+      var k = this.glitchT / this.glitchDur;
+      var amt = this.glitchAmt * k;
+      var d = 2 + amt * 14;
+
+      // 二重像は大きめのグリッチのときだけ（毎フレーム全画面コピーは高い）
+      if (amt > 0.3) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.24 * k;
+        ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, -d, 0, w, h);
+        ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, d, 0, w, h);
+      }
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      var bands = 2 + ((Math.random() * 4) | 0);
+      for (var i = 0; i < bands; i++) {
+        var sy = Math.random() * h;
+        var sh = 6 + Math.random() * (h * 0.09);
+        var dx = (Math.random() - 0.5) * amt * 90;
+        ctx.drawImage(canvas,
+          0, sy * dpr, canvas.width, sh * dpr,
+          dx, sy, w, sh);
+      }
     }
     ctx.restore();
   };
@@ -1074,6 +1563,21 @@ canvas { display: block; width: 100%; height: 100%; }
     top.appendChild(scoreBox);
     top.appendChild(rightBox);
 
+    // コンボ表示
+    this.elCombo = el('div', 'combo');
+    this.elComboN = el('b', 'combo-n', '0');
+    this.elCombo.appendChild(el('span', 'combo-x', '\u00d7'));
+    this.elCombo.appendChild(this.elComboN);
+    this.elCombo.appendChild(el('span', 'combo-label', 'COMBO'));
+
+    // 大当りチャージ
+    this.chargeWrap = el('div', 'charge');
+    this.chargeWrap.appendChild(el('span', 'charge-label', '\u5927\u5f53\u308a\u307e\u3067'));
+    var ctrack = el('div', 'charge-track');
+    this.chargeFill = el('i', 'charge-fill');
+    ctrack.appendChild(this.chargeFill);
+    this.chargeWrap.appendChild(ctrack);
+
     // 重力モードのゲージ
     this.gravWrap = el('div', 'grav');
     this.gravWrap.appendChild(el('span', 'grav-label', '⬇ GRAVITY'));
@@ -1082,9 +1586,23 @@ canvas { display: block; width: 100%; height: 100%; }
     track.appendChild(this.gravFill);
     this.gravWrap.appendChild(track);
 
+    // コンボ（左）とチャージ（右）は同じ行に並べて重ならないようにする
+    var row2 = el('div', 'hud-row2');
+    row2.appendChild(this.elCombo);
+    row2.appendChild(this.chargeWrap);
+
     hud.appendChild(top);
+    hud.appendChild(row2);
     hud.appendChild(this.gravWrap);
     this.stage.appendChild(hud);
+
+    // 大当りバナー
+    this.elBanner = el('div', 'banner');
+    this.elBannerMain = el('b', 'banner-main', '');
+    this.elBannerSub = el('span', 'banner-sub', '');
+    this.elBanner.appendChild(this.elBannerMain);
+    this.elBanner.appendChild(this.elBannerSub);
+    this.stage.appendChild(this.elBanner);
 
     // ---------- タイトル ----------
     var t = el('div', 'screen screen-title');
@@ -1174,6 +1692,40 @@ canvas { display: block; width: 100%; height: 100%; }
     this.btnMute.classList.toggle('off', !!muted);
   };
 
+  /** コンボ表示。0 で非表示 */
+  UI.prototype.setCombo = function (n) {
+    if (!n || n < 2) {
+      this.elCombo.classList.remove('on');
+      return;
+    }
+    this.elComboN.textContent = n;
+    this.elCombo.classList.add('on');
+    this.elCombo.classList.toggle('hot', n >= 8);
+    this.elCombo.classList.remove('bump');
+    void this.elCombo.offsetWidth;
+    this.elCombo.classList.add('bump');
+  };
+
+  /** 大当りチャージ: 0..1。fever=true でフィーバー中の見た目に */
+  UI.prototype.setCharge = function (ratio, fever) {
+    this.chargeFill.style.transform = 'scaleX(' + Math.max(0, Math.min(1, ratio)).toFixed(3) + ')';
+    this.chargeWrap.classList.toggle('full', ratio >= 1);
+    this.chargeWrap.classList.toggle('fever', !!fever);
+  };
+
+  /** 画面中央の大バナー。text=null で消す */
+  UI.prototype.banner = function (text, sub) {
+    if (!text) {
+      this.elBanner.classList.remove('show');
+      return;
+    }
+    this.elBannerMain.textContent = text;
+    this.elBannerSub.textContent = sub || '';
+    this.elBanner.classList.remove('show');
+    void this.elBanner.offsetWidth;
+    this.elBanner.classList.add('show');
+  };
+
   /** 重力ゲージ: 0..1 の残量。null で非表示 */
   UI.prototype.setGravity = function (ratio) {
     if (ratio == null) {
@@ -1185,6 +1737,8 @@ canvas { display: block; width: 100%; height: 100%; }
   };
 
   UI.prototype.hideAll = function () {
+    this.setCombo(0);
+    this.banner(null);
     this.scrTitle.classList.remove('show');
     this.scrOver.classList.remove('show');
     this.scrPause.classList.remove('show');
@@ -1445,7 +1999,9 @@ canvas { display: block; width: 100%; height: 100%; }
     this.ui.setScore(0);
     this.ui.setGravity(null);
     this.state = 'play';
+    this.setMood(null);
     this.sfx.play('start');
+    this.fx.punch(0.08);
   };
 
   Shell.prototype.retry = function () {
@@ -1481,8 +2037,15 @@ canvas { display: block; width: 100%; height: 100%; }
     this.state = 'dying';
     this.deathT = 0;
     this.sfx.play('die');
-    this.fx.shake(0.85);
-    this.fx.flash('#ff2d55', 0.5, 0.35);
+    this.sfx.play('glitch');
+    this.fx.shake(1);
+    this.fx.punch(0.16);
+    this.fx.kick((Math.random() - 0.5) * 0.09);
+    this.fx.flash('#ff2d55', 0.55, 0.35);
+    this.fx.glitch(1, 0.75);
+    this.fx.smear(1, 0.7);
+    this.fx.garble(16, 0.6);
+    this.setMood(null);
 
     var isRecord = this.store.setMax('best', this.score) && this.score > 0;
     this.best = this.store.get('best', 0);
@@ -1504,6 +2067,9 @@ canvas { display: block; width: 100%; height: 100%; }
 
   Shell.prototype.showOver = function () {
     this.state = 'over';
+    // 止まったままだと粒子が何秒も残り、その間キャンバスを描き続けることになる。
+    // 少しだけ時間を進めて余韻を消し、描画を止められる状態に持っていく。
+    this.timeScale = 0.5;
     this.overLock = performance.now() + 450; // 誤タップで即リトライしないように
     var lines = [['本日のスコア', this.score], ['本日のベスト', this.today], ['通算ベスト', this.best]];
     if (this.game.stats) lines = this.game.stats().concat(lines);
@@ -1583,7 +2149,18 @@ canvas { display: block; width: 100%; height: 100%; }
     // 粒子は完全には止めない（止まると死んで見える）
     var fxDt = this.state === 'pause' ? 0 : real * Math.max(this.timeScale, 0.15);
     this.fx.update(fxDt);
-    this.render();
+
+    // スコア画面で動くものが無くなったら描画を止める。
+    // 下のキャンバスが毎フレーム変わらなくなるぶん、
+    // スコアのカウントアップなど DOM 側の演出がなめらかになる。
+    if (this.state !== 'over' || this.fxBusy()) this.render();
+  };
+
+  Shell.prototype.fxBusy = function () {
+    var f = this.fx;
+    return !!(f.particles.length || f.rings.length || f.texts.length || f.hypes.length ||
+      f.flashes.length || f.strobe || f.trauma > 0.001 || f.glitchT > 0 || f.smearT > 0 ||
+      f.linesT > 0 || f.garbleT > 0 || Math.abs(f.zoom - 1) > 0.001 || Math.abs(f.rot) > 0.0005);
   };
 
   Shell.prototype.render = function () {
@@ -1593,12 +2170,23 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.fillRect(0, 0, w, h);
 
     ctx.save();
-    this.fx.applyShake(ctx);
+    this.fx.applyCamera(ctx, w, h);
     this.game.render(ctx, w, h);
     this.fx.drawParticles(ctx);
     ctx.restore();
 
     this.fx.drawOverlays(ctx, w, h);
+    this.fx.post(ctx, this.canvas, w, h, this.dpr);   // 残像・グリッチ
+  };
+
+  /**
+   * 画面全体の「気分」を切り替える（CSS 側のアニメーションを効かせる）。
+   * 例: shell.setMood('fever') / shell.setMood(null)
+   */
+  Shell.prototype.setMood = function (name) {
+    var cl = this.stage.classList;
+    ['mood-fever', 'mood-gravity', 'mood-hot'].forEach(function (c) { cl.remove(c); });
+    if (name) cl.add('mood-' + name);
   };
 
   /** 起動 */
@@ -1621,16 +2209,17 @@ canvas { display: block; width: 100%; height: 100%; }
 
 /* ===== games/snake/snake.js ===== */
 /*!
- * ドパゲーム 第1弾: SNAKE
+ * ドパゲーム 第1弾: SNAKE（ドーパミン仕様）
  * 共通シェル(Dopa)の Game 契約を実装したゲーム本体。
  *
  * 新要素①: 重力モード
- *   紫の「重力リンゴ」を食べると 3.5 秒だけ画面に重力がかかり、
+ *   紫の「重力リンゴ」を食べると数秒だけ画面に重力がかかり、
  *   操作しないでいるとヘビが重力方向へ強制的に引っ張られる。
- *   ＝プレイヤーは重力に逆らって操作し続ける必要がある。
  * 新要素②: デイリーシード
  *   その日の YYYY-MM-DD を乱数シードにしているので、
- *   リンゴの出現順と重力リンゴの並びは同じ日なら全員共通。
+ *   リンゴの出現順と種類の並びは同じ日なら全員共通。
+ * 演出: リンゴは常に複数個。コンボ・チャージ・大当り（フィーバー）で
+ *   画面がバグったように暴れる。
  */
 (function (global) {
   'use strict';
@@ -1640,15 +2229,25 @@ canvas { display: block; width: 100%; height: 100%; }
   var ROWS = 25;
   var CELLS = COLS * ROWS;
 
-  var GRAVITY_DURATION = 3.5;   // 秒
-  var GRAVITY_CHANCE = 0.28;    // 重力リンゴの出現率
-  var PULL_TICKS = 2;           // 何ティック操作しないと引っ張られるか
+  var APPLES_NORMAL = 5;        // 盤面に出しておくリンゴの数
+  var APPLES_FEVER = 10;        // フィーバー中はもっと出す
+  var COMBO_WINDOW = 2.2;       // 秒: この間に次を食べるとコンボ継続
+  var CHARGE_MAX = 10;          // リンゴ何個で大当りか
+  var FEVER_TIME = 8;           // フィーバー継続秒数
+  var GRAVITY_DURATION = 3.5;
+  var GRAVITY_CHANCE = 0.22;
+  var GOLDEN_CHANCE = 0.06;
+  var PULL_TICKS = 2;
 
   var DIRS = {
     up: { x: 0, y: -1 }, down: { x: 0, y: 1 },
     left: { x: -1, y: 0 }, right: { x: 1, y: 0 }
   };
-  var GRAV_DIRS = ['down', 'down', 'left', 'right', 'up']; // 下方向をやや多めに
+  var GRAV_DIRS = ['down', 'down', 'left', 'right', 'up'];
+
+  // パチンコ的な煽り文句
+  var HYPE = ['激アツ', 'チャンス', 'ドパドパ', '確定', 'アツい', '継続'];
+  var COMBO_WORDS = ['ナイス', 'すごい', 'やば', '止まらん', '神', 'ドーパミン'];
 
   var C = {
     board: '#0d1322',
@@ -1661,8 +2260,11 @@ canvas { display: block; width: 100%; height: 100%; }
     appleLight: '#ffa3b4',
     gapple: '#a78bfa',
     gappleLight: '#ddd2ff',
+    golden: '#ffd166',
+    goldenLight: '#fff3c4',
     gravity: '#7c3aed'
   };
+  var PARTY = ['#ff4d6d', '#ffd166', '#3ddc97', '#8ad4ff', '#a78bfa', '#ffffff'];
 
   function roundRect(ctx, x, y, w, h, r) {
     if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
@@ -1679,7 +2281,6 @@ canvas { display: block; width: 100%; height: 100%; }
   function lerp(a, b, t) { return a + (b - a) * t; }
 
   function mixColor(c1, c2, t) {
-    // #rrggbb 同士の線形補間
     var a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16);
     var r = Math.round(lerp((a >> 16) & 255, (b >> 16) & 255, t));
     var g = Math.round(lerp((a >> 8) & 255, (b >> 8) & 255, t));
@@ -1695,6 +2296,7 @@ canvas { display: block; width: 100%; height: 100%; }
     this.ox = 0; this.oy = 0;
     this.snake = [];
     this.prev = [];
+    this.apples = [];
     this.grew = false;
     this.dead = true;
   }
@@ -1703,8 +2305,8 @@ canvas { display: block; width: 100%; height: 100%; }
 
   Snake.prototype.start = function (run) {
     this.run = run;
-    this.rngPos = run.rng;      // リンゴ座標用ストリーム
-    this.rngType = run.rngType; // リンゴ種類 / 重力方向用ストリーム
+    this.rngPos = run.rng;
+    this.rngType = run.rngType;
 
     var cx = (COLS / 2) | 0, cy = ((ROWS / 2) | 0) + 4;
     this.snake = [
@@ -1723,19 +2325,28 @@ canvas { display: block; width: 100%; height: 100%; }
     this.t = 0;
     this.acc = 0;
     this.gravity = { on: false, left: 0, dir: 'down' };
+    this.fever = { on: false, left: 0, beat: 0 };
+    this.combo = 0;
+    this.comboT = 0;
+    this.maxCombo = 0;
+    this.charge = 0;
+    this.hotT = 0;
+    this.apples = [];
     this.shell.fx.setTint(null);
-    this.spawnApple();
+    this.shell.setMood(null);
+    this.shell.ui.setCombo(0);
+    this.shell.ui.setCharge(0, false);
+    this.fillApples();
   };
 
   Snake.prototype.tickDuration = function () {
-    var d = Math.max(0.075, 0.145 - this.score * 0.0025);
-    return this.gravity.on ? d * 0.92 : d;
+    var d = Math.max(0.075, 0.145 - this.score * 0.002);
+    if (this.gravity.on) d *= 0.92;
+    return d;
   };
 
-  /** 盤面のレイアウト（HUD の下に収まるように中央寄せ） */
   Snake.prototype.layout = function (w, h) {
-    // HUD（スコア＋重力ゲージ）の下に盤面が来るように上を空ける
-    var topInset = h * 0.135, bottomInset = h * 0.035, side = w * 0.035;
+    var topInset = h * 0.165, bottomInset = h * 0.035, side = w * 0.035;
     var cell = Math.floor(Math.min((w - side * 2) / COLS, (h - topInset - bottomInset) / ROWS));
     cell = Math.max(4, cell);
     this.cell = cell;
@@ -1745,9 +2356,19 @@ canvas { display: block; width: 100%; height: 100%; }
 
   // ---------- リンゴ ----------
 
+  Snake.prototype.targetApples = function () {
+    return this.fever.on ? APPLES_FEVER : APPLES_NORMAL;
+  };
+
+  Snake.prototype.fillApples = function () {
+    var want = this.targetApples();
+    var guard = 0;
+    while (this.apples.length < want && guard++ < 40) this.spawnApple();
+  };
+
   /**
    * 乱数の消費回数を「1リンゴにつき固定」にしてあるので、
-   * 同じ日付シードなら誰がプレイしてもリンゴの出現順が一致する。
+   * 同じ日付シードなら誰がプレイしてもリンゴの出現順と種類が一致する。
    */
   Snake.prototype.spawnApple = function () {
     var k = this.rngPos.int(CELLS);
@@ -1757,24 +2378,47 @@ canvas { display: block; width: 100%; height: 100%; }
       var x = idx % COLS, y = (idx / COLS) | 0;
       if (!this.occupied(x, y)) { found = { x: x, y: y }; break; }
     }
-    if (!found) found = { x: 0, y: 0 };
+    if (!found) return;
 
-    // 種類の抽選（1リンゴにつき必ず1回引く → 並びは全員共通）
     var roll = this.rngType.next();
-    var isGravity = this.appleIndex >= 3 && !this.lastWasGravity && roll < GRAVITY_CHANCE;
-    var gdir = 'down';
-    if (isGravity) gdir = GRAV_DIRS[Math.floor(this.rngType.next() * GRAV_DIRS.length)] || 'down';
+    var type = 'normal', gdir = 'down';
+    if (this.appleIndex >= 3 && !this.lastWasGravity && roll < GRAVITY_CHANCE) {
+      type = 'gravity';
+      gdir = GRAV_DIRS[Math.floor(this.rngType.next() * GRAV_DIRS.length)] || 'down';
+    } else if (this.appleIndex >= 6 && roll > 1 - GOLDEN_CHANCE) {
+      type = 'golden';
+    }
 
-    this.apple = { x: found.x, y: found.y, gravity: isGravity, dir: gdir, born: this.t };
-    this.lastWasGravity = isGravity;
+    this.apples.push({ x: found.x, y: found.y, type: type, dir: gdir, born: this.t });
+    this.lastWasGravity = (type === 'gravity');
     this.appleIndex++;
+
+    if (type === 'golden') this.announceHot();
   };
 
   Snake.prototype.occupied = function (x, y) {
-    for (var i = 0; i < this.snake.length; i++) {
+    var i;
+    for (i = 0; i < this.snake.length; i++) {
       if (this.snake[i].x === x && this.snake[i].y === y) return true;
     }
+    for (i = 0; i < this.apples.length; i++) {
+      if (this.apples[i].x === x && this.apples[i].y === y) return true;
+    }
     return false;
+  };
+
+  /** 金リンゴ出現＝激アツ予告 */
+  Snake.prototype.announceHot = function () {
+    if (this.dead) return;
+    var fx = this.shell.fx;
+    this.hotT = 1.1;
+    this.shell.setMood('hot');
+    this.shell.sfx.play('siren');
+    fx.hype(HYPE[0], { color: C.golden, sub: '金リンゴ出現', life: 1.1 });
+    fx.speedLines(C.golden, 0.8);
+    fx.flash(C.golden, 0.3, 0.3);
+    fx.shake(0.35);
+    fx.glitch(0.5, 0.3);
   };
 
   // ---------- 入力 ----------
@@ -1783,8 +2427,8 @@ canvas { display: block; width: 100%; height: 100%; }
     var last = this.queue.length ? this.queue[this.queue.length - 1] : this.dir;
     var a = DIRS[dir], b = DIRS[last];
     if (!a) return;
-    if (a.x === -b.x && a.y === -b.y) return; // 180度反転は無効
-    if (a.x === b.x && a.y === b.y) return;   // 同じ向きは積まない
+    if (a.x === -b.x && a.y === -b.y) return;
+    if (a.x === b.x && a.y === b.y) return;
     if (this.queue.length >= 2) this.queue.shift();
     this.queue.push(dir);
     this.steered = true;
@@ -1796,7 +2440,6 @@ canvas { display: block; width: 100%; height: 100%; }
     if (a.type === 'dir') {
       this.pushDir(a.dir);
     } else if (a.type === 'tap') {
-      // タップした方向へ「曲がる」。進行方向と垂直な軸だけを見る。
       var w = this.shell.w, h = this.shell.h;
       var px = a.x * w, py = a.y * h;
       var head = this.snake[0];
@@ -1813,18 +2456,45 @@ canvas { display: block; width: 100%; height: 100%; }
   Snake.prototype.update = function (dt) {
     this.t += dt;
     if (this.dead) return;
+    var fx = this.shell.fx;
+
+    if (this.hotT > 0) this.hotT -= dt;
+
+    // コンボの時間切れ
+    if (this.combo > 0) {
+      this.comboT -= dt;
+      if (this.comboT <= 0) {
+        this.combo = 0;
+        this.shell.ui.setCombo(0);
+      }
+    }
 
     if (this.gravity.on) {
       this.gravity.left -= dt;
       if (this.gravity.left <= 0) {
         this.gravity.on = false;
-        this.shell.fx.setTint(null);
         this.shell.sfx.play('gravityEnd');
-      } else {
-        // 発動中は画面の色味を変えて一目で分かるようにする
+        if (!this.fever.on) { fx.setTint(null); this.shell.setMood(null); }
+      } else if (!this.fever.on) {
         var pulse = 0.13 + Math.sin(this.t * 9) * 0.035;
-        this.shell.fx.setTint(C.gravity, pulse);
+        fx.setTint(C.gravity, pulse);
       }
+    }
+
+    if (this.fever.on) {
+      this.fever.left -= dt;
+      // 虹色にぐるぐる回るティント＋残像で「壊れてる」見た目にする
+      fx.setTint('hsl(' + ((this.t * 420) % 360) + ',100%,55%)', 0.17 + Math.sin(this.t * 14) * 0.05);
+      fx.smear(0.8, 0.2);
+      this.fever.beat -= dt;
+      if (this.fever.beat <= 0) {
+        this.fever.beat = 0.21;
+        this.shell.sfx.play('kick');
+        fx.confetti(this.shell.w, 6, PARTY);
+        fx.punch(0.02);
+        if (Math.random() < 0.35) fx.glitch(0.35, 0.16);
+      }
+      if (this.fever.left <= 0) this.endFever();
     }
 
     this.acc += dt;
@@ -1838,7 +2508,6 @@ canvas { display: block; width: 100%; height: 100%; }
   };
 
   Snake.prototype.tick = function () {
-    // --- 重力の引っ張り ---
     if (this.gravity.on) {
       if (this.steered) this.drift = 0;
       else this.drift++;
@@ -1857,61 +2526,151 @@ canvas { display: block; width: 100%; height: 100%; }
 
     if (this.queue.length) this.dir = this.queue.shift();
 
-    // --- 移動 ---
     this.prev = this.snake.map(function (s) { return { x: s.x, y: s.y }; });
     var d = DIRS[this.dir];
     var head = { x: this.snake[0].x + d.x, y: this.snake[0].y + d.y };
 
-    if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS) return this.die(head, 'wall');
-    var limit = this.snake.length - 1; // 尻尾は同じティックで空くので当たらない
+    if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS) return this.die(head);
+    var limit = this.snake.length - 1;
     for (var i = 0; i < limit; i++) {
-      if (this.snake[i].x === head.x && this.snake[i].y === head.y) return this.die(head, 'self');
+      if (this.snake[i].x === head.x && this.snake[i].y === head.y) return this.die(head);
     }
 
     this.snake.unshift(head);
     this.grew = false;
 
-    if (this.apple && head.x === this.apple.x && head.y === this.apple.y) {
+    var hit = -1;
+    for (i = 0; i < this.apples.length; i++) {
+      if (this.apples[i].x === head.x && this.apples[i].y === head.y) { hit = i; break; }
+    }
+    if (hit >= 0) {
       this.grew = true;
-      this.eat();
+      this.eat(this.apples.splice(hit, 1)[0]);
+      this.fillApples();
     } else {
       this.snake.pop();
     }
   };
 
-  Snake.prototype.eat = function () {
-    var a = this.apple;
+  // ---------- 食べたときの大騒ぎ ----------
+
+  Snake.prototype.eat = function (a) {
+    var fx = this.shell.fx, sfx = this.shell.sfx;
     var px = this.ox + (a.x + 0.5) * this.cell;
     var py = this.oy + (a.y + 0.5) * this.cell;
+    var cell = this.cell;
+
     this.score++;
     this.shell.setScore(this.score);
 
-    if (a.gravity) {
-      this.gravity.on = true;
-      this.gravity.left = GRAVITY_DURATION;
-      this.gravity.dir = a.dir;
-      this.drift = 0;
-      this.shell.sfx.play('gravity');
-      this.shell.fx.shake(0.5);
-      this.shell.fx.flash(C.gravity, 0.35, 0.3);
-      this.shell.fx.ring(px, py, { color: C.gapple, from: this.cell * 0.4, to: this.cell * 6, life: 0.6, width: 4 });
-      this.shell.fx.burst(px, py, {
-        count: 26, colors: [C.gapple, C.gappleLight, '#ffffff'],
-        speed: 300, size: 5, life: 0.7, gravity: 120
-      });
-      this.shell.fx.float(px, py - this.cell, 'GRAVITY!', { color: C.gappleLight, size: this.cell * 0.95, life: 1 });
-    } else {
-      // 取得時: 軽いシェイク + パーティクル
-      this.shell.sfx.play('eat', this.score);
-      this.shell.fx.shake(0.26);
-      this.shell.fx.ring(px, py, { color: C.appleLight, from: this.cell * 0.3, to: this.cell * 3.2, life: 0.4, width: 3 });
-      this.shell.fx.burst(px, py, {
-        count: 16, colors: [C.apple, C.appleLight, '#ffd7de'],
-        speed: 250, size: 4.5, life: 0.55, gravity: 420
-      });
-      this.shell.fx.float(px, py - this.cell * 0.6, '+1', { color: '#ffffff', size: this.cell * 0.9 });
+    // コンボ
+    this.combo++;
+    this.comboT = COMBO_WINDOW;
+    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+    this.shell.ui.setCombo(this.combo);
+
+    // 大当りチャージ
+    if (!this.fever.on) {
+      this.charge++;
+      this.shell.ui.setCharge(this.charge / CHARGE_MAX, false);
     }
-    this.spawnApple();
+
+    var lv = Math.min(20, this.combo);
+    var col = a.type === 'gravity' ? [C.gapple, C.gappleLight, '#ffffff']
+      : a.type === 'golden' ? [C.golden, C.goldenLight, '#ffffff']
+        : [C.apple, C.appleLight, '#ffd7de'];
+
+    // 基本の当たり演出（コンボが乗るほど激しく）
+    sfx.play('eat', this.combo);
+    fx.shake(0.22 + lv * 0.022);
+    fx.punch(0.045 + lv * 0.007);
+    fx.kick((Math.random() - 0.5) * (0.008 + lv * 0.002));
+    fx.ring(px, py, { color: col[1], from: cell * 0.3, to: cell * (3 + lv * 0.4), life: 0.4, width: 3 });
+    fx.burst(px, py, {
+      count: 16 + lv * 4, colors: col.concat(this.fever.on ? PARTY : []),
+      speed: 260 + lv * 22, size: 4.5 + lv * 0.2, life: 0.6, gravity: 420
+    });
+    fx.float(px, py - cell * 0.6, '+1', { color: '#ffffff', size: cell * (0.9 + lv * 0.05), spin: true });
+
+    if (this.combo >= 3) {
+      fx.float(px, py - cell * 1.8, '×' + this.combo, {
+        color: C.golden, size: cell * (0.8 + lv * 0.06), life: 0.9, spin: true
+      });
+    }
+    if (this.combo > 0 && this.combo % 5 === 0) {
+      fx.hype(COMBO_WORDS[(this.combo / 5 - 1) % COMBO_WORDS.length] + '!', {
+        color: PARTY[(this.combo / 5) % PARTY.length], sub: this.combo + ' COMBO', life: 0.7, scale: 0.8
+      });
+      fx.speedLines('#ffffff', 0.4);
+      fx.confetti(this.shell.w, 24, PARTY);
+      sfx.play('bell', this.combo);
+    }
+    if (this.combo >= 8) fx.glitch(0.25 + lv * 0.02, 0.2);
+    if (this.fever.on) {
+      fx.confetti(this.shell.w, 14, PARTY);
+      fx.strobeFor(PARTY, 0.25, 20, 0.22);
+    }
+
+    if (a.type === 'gravity') this.startGravity(a, px, py);
+    if (a.type === 'golden') { this.charge = CHARGE_MAX; this.shell.ui.setCharge(1, false); }
+
+    if (!this.fever.on && this.charge >= CHARGE_MAX) this.startFever();
+  };
+
+  Snake.prototype.startGravity = function (a, px, py) {
+    var fx = this.shell.fx;
+    this.gravity.on = true;
+    this.gravity.left = GRAVITY_DURATION;
+    this.gravity.dir = a.dir;
+    this.drift = 0;
+    this.shell.sfx.play('gravity');
+    if (!this.fever.on) this.shell.setMood('gravity');
+    fx.shake(0.55);
+    fx.punch(0.09);
+    fx.flash(C.gravity, 0.4, 0.3);
+    fx.glitch(0.6, 0.35);
+    fx.ring(px, py, { color: C.gapple, from: this.cell * 0.4, to: this.cell * 7, life: 0.6, width: 4 });
+    fx.hype('GRAVITY', { color: C.gappleLight, sub: '逆らえ！', life: 0.7, scale: 0.75 });
+  };
+
+  /** 大当り（フィーバー） */
+  Snake.prototype.startFever = function () {
+    var fx = this.shell.fx, sfx = this.shell.sfx;
+    this.fever.on = true;
+    this.fever.left = FEVER_TIME;
+    this.fever.beat = 0;
+    this.charge = 0;
+    this.shell.setMood('fever');
+    this.shell.ui.setCharge(1, true);
+    this.shell.ui.banner('大当り', 'FEVER TIME');
+
+    sfx.play('jackpot');
+    sfx.play('siren');
+    sfx.play('riser');
+
+    fx.flash('#ffffff', 0.85, 0.5);
+    fx.shake(1);
+    fx.punch(0.28);
+    fx.kick((Math.random() - 0.5) * 0.12);
+    fx.glitch(1, 0.8);
+    fx.smear(1, 0.8);
+    fx.garble(20, 0.7);
+    fx.speedLines(C.golden, 1.1);
+    fx.strobeFor(PARTY, 1.2, 18, 0.35);
+    fx.confetti(this.shell.w, 160, PARTY);
+    this.fillApples();
+  };
+
+  Snake.prototype.endFever = function () {
+    this.fever.on = false;
+    this.shell.ui.setCharge(0, false);
+    this.shell.ui.banner(null);
+    this.shell.sfx.play('feverEnd');
+    this.shell.fx.setTint(this.gravity.on ? C.gravity : null, 0.14);
+    this.shell.setMood(this.gravity.on ? 'gravity' : null);
+    this.shell.fx.flash('#ffffff', 0.3, 0.3);
+    // 余ったリンゴは通常数まで戻す
+    this.apples.length = Math.min(this.apples.length, APPLES_NORMAL);
   };
 
   Snake.prototype.pullFx = function () {
@@ -1920,25 +2679,28 @@ canvas { display: block; width: 100%; height: 100%; }
     var py = this.oy + (head.y + 0.5) * this.cell;
     var g = DIRS[this.gravity.dir];
     this.shell.fx.burst(px, py, {
-      count: 6, colors: [C.gapple, '#ffffff'], speed: 90, size: 3, life: 0.35,
+      count: 8, colors: [C.gapple, '#ffffff'], speed: 110, size: 3.5, life: 0.35,
       gravity: 0, angle: Math.atan2(g.y, g.x), spread: 1.1
     });
   };
 
-  Snake.prototype.die = function (head, cause) {
+  Snake.prototype.die = function (head) {
     if (this.dead) return;
     this.dead = true;
-    this.deadHead = head;
-    this.cause = cause;
     var px = this.ox + (Math.max(0, Math.min(COLS - 1, head.x)) + 0.5) * this.cell;
     var py = this.oy + (Math.max(0, Math.min(ROWS - 1, head.y)) + 0.5) * this.cell;
-    this.shell.fx.burst(px, py, {
-      count: 34, colors: [C.head, C.body1, '#ffffff', C.apple],
-      speed: 420, size: 6, life: 0.9, gravity: 700
+    var fx = this.shell.fx;
+    fx.burst(px, py, {
+      count: 48, colors: [C.head, C.body1, '#ffffff', C.apple],
+      speed: 460, size: 6.5, life: 0.9, gravity: 700
     });
-    this.shell.fx.ring(px, py, { color: '#ff4d6d', from: 4, to: this.cell * 8, life: 0.7, width: 5 });
-    this.shell.fx.setTint(null);
+    fx.ring(px, py, { color: '#ff4d6d', from: 4, to: this.cell * 9, life: 0.7, width: 5 });
+    fx.setTint(null);
     this.gravity.on = false;
+    this.fever.on = false;
+    this.shell.ui.setCombo(0);
+    this.shell.ui.setCharge(0, false);
+    this.shell.ui.banner(null);
     this.shell.gameOver();
   };
 
@@ -1949,7 +2711,7 @@ canvas { display: block; width: 100%; height: 100%; }
   };
 
   Snake.prototype.stats = function () {
-    return [['ヘビのながさ', this.snake.length]];
+    return [['最大コンボ', '×' + this.maxCombo], ['ヘビのながさ', this.snake.length]];
   };
 
   // ---------- 描画 ----------
@@ -1960,22 +2722,28 @@ canvas { display: block; width: 100%; height: 100%; }
     var bw = cell * COLS, bh = cell * ROWS;
     var alpha = this.dead ? 1 : Math.max(0, Math.min(1, this.acc / this.tickDuration()));
 
-    // 盤面
+    if (this.fever.on || this.hotT > 0) this.drawSunburst(ctx, w, h);
+
     ctx.save();
     roundRect(ctx, ox - 4, oy - 4, bw + 8, bh + 8, 14);
     ctx.fillStyle = C.board;
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = this.gravity.on ? 'rgba(167,139,250,0.85)' : C.boardEdge;
-    if (this.gravity.on) { ctx.shadowColor = C.gapple; ctx.shadowBlur = 16; }
+    ctx.lineWidth = this.fever.on ? 4 : 2;
+    if (this.fever.on) {
+      ctx.strokeStyle = 'hsl(' + ((this.t * 420) % 360) + ',100%,65%)';
+      ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 26;
+    } else if (this.gravity.on) {
+      ctx.strokeStyle = 'rgba(167,139,250,0.85)';
+      ctx.shadowColor = C.gapple; ctx.shadowBlur = 16;
+    } else {
+      ctx.strokeStyle = C.boardEdge;
+    }
     ctx.stroke();
     ctx.shadowBlur = 0;
 
-    // 盤面外へはみ出さないようにクリップ
     roundRect(ctx, ox, oy, bw, bh, 10);
     ctx.clip();
 
-    // グリッド
     ctx.strokeStyle = C.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1983,13 +2751,35 @@ canvas { display: block; width: 100%; height: 100%; }
     for (var y = 1; y < ROWS; y++) { ctx.moveTo(ox, oy + y * cell + 0.5); ctx.lineTo(ox + bw, oy + y * cell + 0.5); }
     ctx.stroke();
 
+    // 盤面の中にも薄く放射を入れて、フィーバー中の密度を上げる
+    if (this.fever.on) this.drawSunburst(ctx, w, h, 0.8);
     if (this.gravity.on) this.drawGravityFlow(ctx, ox, oy, bw, bh);
-    this.drawApple(ctx);
+    for (var i = 0; i < this.apples.length; i++) this.drawApple(ctx, this.apples[i]);
     this.drawSnake(ctx, alpha);
     ctx.restore();
   };
 
-  /** 重力方向へ流れる矢印（どちらに引かれているか一目で分かる） */
+  /** 背景の回転する放射（フィーバー・激アツ用） */
+  Snake.prototype.drawSunburst = function (ctx, w, h, mul) {
+    mul = mul == null ? 1 : mul;
+    var cx = w / 2, cy = h * 0.5, r = Math.hypot(w, h);
+    var spin = this.t * (this.fever.on ? 1.1 : 0.5);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(spin);
+    for (var i = 0; i < 16; i++) {
+      ctx.fillStyle = this.fever.on
+        ? 'hsla(' + ((this.t * 300 + i * 22) % 360) + ',100%,60%,' + (0.10 * mul) + ')'
+        : 'rgba(255,209,102,' + (0.09 * mul) + ')';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, r, (i / 16) * Math.PI * 2, (i / 16) * Math.PI * 2 + Math.PI / 16);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+
   Snake.prototype.drawGravityFlow = function (ctx, ox, oy, bw, bh) {
     var g = DIRS[this.gravity.dir];
     var cell = this.cell;
@@ -2025,37 +2815,51 @@ canvas { display: block; width: 100%; height: 100%; }
     ctx.restore();
   };
 
-  Snake.prototype.drawApple = function (ctx) {
-    var a = this.apple;
-    if (!a) return;
+  Snake.prototype.drawApple = function (ctx, a) {
     var cell = this.cell;
     var cx = this.ox + (a.x + 0.5) * cell;
     var cy = this.oy + (a.y + 0.5) * cell;
-    var pulse = 1 + Math.sin(this.t * (a.gravity ? 7 : 4.5)) * (a.gravity ? 0.12 : 0.07);
+    var golden = a.type === 'golden', grav = a.type === 'gravity';
+    var speed = golden ? 9 : grav ? 7 : 4.5;
+    var pulse = 1 + Math.sin(this.t * speed + a.x + a.y) * (golden ? 0.18 : grav ? 0.12 : 0.07);
     var r = cell * 0.34 * pulse;
+    var main = golden ? C.golden : grav ? C.gapple : C.apple;
+    var light = golden ? C.goldenLight : grav ? C.gappleLight : C.appleLight;
 
     ctx.save();
-    ctx.shadowColor = a.gravity ? C.gapple : C.apple;
-    ctx.shadowBlur = cell * (a.gravity ? 0.9 : 0.55);
-    ctx.fillStyle = a.gravity ? C.gapple : C.apple;
+    ctx.shadowColor = main;
+    ctx.shadowBlur = cell * (golden ? 1.3 : grav ? 0.9 : 0.55);
+    ctx.fillStyle = main;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    // ハイライト
-    ctx.fillStyle = a.gravity ? C.gappleLight : C.appleLight;
+    ctx.fillStyle = light;
     ctx.beginPath();
     ctx.arc(cx - r * 0.3, cy - r * 0.35, r * 0.28, 0, Math.PI * 2);
     ctx.fill();
 
-    if (a.gravity) {
-      // 重力リンゴ: 回転するリング + 方向の矢印
-      var ang = this.t * 2.4;
+    if (golden) {
+      // 金リンゴ: きらめく四方向の光
+      var ang = this.t * 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.2, cell * 0.06);
+      ctx.lineCap = 'round';
+      for (var i = 0; i < 4; i++) {
+        var th = ang + (i / 4) * Math.PI * 2;
+        var len = r * (1.5 + Math.sin(this.t * 8 + i) * 0.35);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(th) * r * 0.8, cy + Math.sin(th) * r * 0.8);
+        ctx.lineTo(cx + Math.cos(th) * len, cy + Math.sin(th) * len);
+        ctx.stroke();
+      }
+    } else if (grav) {
+      var a2 = this.t * 2.4;
       ctx.strokeStyle = C.gappleLight;
       ctx.lineWidth = Math.max(1.2, cell * 0.07);
       ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.7, ang, ang + Math.PI * 1.2);
+      ctx.arc(cx, cy, r * 1.7, a2, a2 + Math.PI * 1.2);
       ctx.stroke();
       var g = DIRS[a.dir], s = r * 0.55;
       ctx.beginPath();
@@ -2083,17 +2887,20 @@ canvas { display: block; width: 100%; height: 100%; }
       var cy = oy + (gy + 0.5) * cell;
 
       var k = n > 1 ? i / (n - 1) : 0;
-      var col = i === 0 ? C.head : mixColor(C.body1, C.body2, Math.min(1, k * 1.2));
+      var col;
+      if (this.fever.on) col = 'hsl(' + ((this.t * 420 + i * 24) % 360) + ',100%,65%)';
+      else col = i === 0 ? C.head : mixColor(C.body1, C.body2, Math.min(1, k * 1.2));
+
       var sz = size;
-      // 生えたての尻尾はふくらみながら出てくる
       if (this.grew && i === n - 1 && !this.dead) sz = size * (0.35 + 0.65 * alpha);
-      // 死亡時は頭を赤く点滅
       if (this.dead && i === 0) col = (Math.floor(this.t * 14) % 2) ? '#ff4d6d' : C.head;
+      // コンボ中は体がわずかに脈打つ
+      if (this.combo >= 5 && !this.dead) sz *= 1 + Math.sin(this.t * 18 - i * 0.5) * 0.05;
 
       ctx.save();
       if (i === 0) {
-        ctx.shadowColor = this.gravity.on ? C.gapple : C.head;
-        ctx.shadowBlur = cell * 0.7;
+        ctx.shadowColor = this.fever.on ? col : (this.gravity.on ? C.gapple : C.head);
+        ctx.shadowBlur = cell * (this.fever.on ? 1.1 : 0.7);
       }
       ctx.fillStyle = col;
       roundRect(ctx, cx - sz / 2, cy - sz / 2, sz, sz, r);

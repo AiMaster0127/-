@@ -28,7 +28,15 @@
     }
     this.master = this.ctx.createGain();
     this.master.gain.value = this.muted ? 0 : 0.55;
-    this.master.connect(this.ctx.destination);
+    // 音を大量に重ねても割れないようにリミッターを噛ませる
+    var comp = this.ctx.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.knee.value = 12;
+    comp.ratio.value = 12;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.18;
+    this.master.connect(comp);
+    comp.connect(this.ctx.destination);
     return this.ctx;
   };
 
@@ -103,17 +111,74 @@
     src.stop(t0 + dur + 0.02);
   };
 
+  /** 音階を並べて鳴らす（ファンファーレ用） */
+  Sfx.prototype.arp = function (freqs, step, o) {
+    o = o || {};
+    for (var i = 0; i < freqs.length; i++) {
+      this.tone({
+        type: o.type || 'square', freq: freqs[i], dur: o.dur || 0.11,
+        vol: o.vol == null ? 0.22 : o.vol, delay: (o.delay || 0) + i * step
+      });
+    }
+  };
+
   /** 名前つきプリセット */
   Sfx.prototype.play = function (name, arg) {
     switch (name) {
       case 'eat': {
         // 連続で食べるほど音程が上がる（コンボの気持ちよさ）
-        var step = Math.min(12, arg || 0);
+        var step = Math.min(24, arg || 0);
         var base = 620 * Math.pow(2, step / 19);
         this.tone({ type: 'square', freq: base, to: base * 1.5, dur: 0.09, vol: 0.28, slide: 'exp' });
         this.tone({ type: 'triangle', freq: base * 2, to: base * 3, dur: 0.07, vol: 0.14, delay: 0.02, slide: 'exp' });
+        // コンボが乗るほど音を重ねる（うるさいほど気持ちいい）
+        if (step >= 3) this.play('coin', step);
+        if (step >= 6) this.tone({ type: 'sawtooth', freq: base * 0.5, to: base, dur: 0.12, vol: 0.12, slide: 'exp' });
+        if (step >= 9) this.play('bell', step);
+        if (step >= 12) this.play('kick');
         break;
       }
+      case 'coin': {
+        var c = 988 * Math.pow(2, Math.min(12, arg || 0) / 24);
+        this.tone({ type: 'square', freq: c, dur: 0.05, vol: 0.16 });
+        this.tone({ type: 'square', freq: c * 1.5, dur: 0.14, vol: 0.16, delay: 0.05 });
+        break;
+      }
+      case 'bell': {
+        var b = 1568 * Math.pow(2, Math.min(12, arg || 0) / 30);
+        this.tone({ type: 'triangle', freq: b, dur: 0.3, vol: 0.14 });
+        this.tone({ type: 'triangle', freq: b * 1.5, dur: 0.24, vol: 0.09, delay: 0.01 });
+        break;
+      }
+      case 'kick':
+        this.tone({ type: 'sine', freq: 180, to: 42, dur: 0.16, vol: 0.34, slide: 'exp' });
+        this.noise({ freq: 2400, to: 400, dur: 0.05, vol: 0.12, q: 0.6 });
+        break;
+      case 'siren': {
+        // 上下に揺れるサイレン（パチンコの予告音）
+        var n = 5;
+        for (var i = 0; i < n; i++) {
+          this.tone({ type: 'sawtooth', freq: 760, to: 1240, dur: 0.11, vol: 0.13, delay: i * 0.22, slide: 'exp' });
+          this.tone({ type: 'sawtooth', freq: 1240, to: 760, dur: 0.11, vol: 0.13, delay: i * 0.22 + 0.11, slide: 'exp' });
+        }
+        break;
+      }
+      case 'riser':
+        this.tone({ type: 'sawtooth', freq: 180, to: 2400, dur: 0.9, vol: 0.16, slide: 'exp' });
+        this.noise({ freq: 300, to: 6000, dur: 0.9, vol: 0.14, q: 0.8 });
+        break;
+      case 'jackpot':
+        // 大当りファンファーレ
+        this.arp([523, 659, 784, 1046, 1318, 1568, 2093], 0.07, { vol: 0.24 });
+        this.arp([392, 523, 659, 784, 1046, 1318, 1568], 0.07, { vol: 0.16, type: 'triangle', delay: 0.02 });
+        this.noise({ freq: 5000, to: 600, dur: 0.7, vol: 0.2, q: 0.4, delay: 0.45 });
+        this.tone({ type: 'square', freq: 2093, dur: 0.5, vol: 0.22, delay: 0.5 });
+        this.tone({ type: 'square', freq: 1568, dur: 0.5, vol: 0.18, delay: 0.5 });
+        break;
+      case 'glitch':
+        this.noise({ freq: 3000, to: 200, dur: 0.16, vol: 0.2, q: 3, filter: 'bandpass' });
+        this.tone({ type: 'square', freq: 90 + Math.random() * 600, to: 60, dur: 0.12, vol: 0.14 });
+        break;
       case 'gravity':
         this.tone({ type: 'sawtooth', freq: 180, to: 70, dur: 0.5, vol: 0.22, slide: 'exp' });
         this.tone({ type: 'square', freq: 900, to: 300, dur: 0.28, vol: 0.12, slide: 'exp' });
@@ -139,6 +204,9 @@
         break;
       case 'ui':
         this.tone({ type: 'square', freq: 880, to: 1180, dur: 0.05, vol: 0.14, slide: 'exp' });
+        break;
+      case 'feverEnd':
+        this.arp([1568, 1318, 1046, 784], 0.06, { vol: 0.16, type: 'triangle' });
         break;
       case 'turn':
         this.tone({ type: 'triangle', freq: 420, dur: 0.035, vol: 0.06 });

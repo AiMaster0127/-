@@ -156,7 +156,9 @@
     this.ui.setScore(0);
     this.ui.setGravity(null);
     this.state = 'play';
+    this.setMood(null);
     this.sfx.play('start');
+    this.fx.punch(0.08);
   };
 
   Shell.prototype.retry = function () {
@@ -192,8 +194,15 @@
     this.state = 'dying';
     this.deathT = 0;
     this.sfx.play('die');
-    this.fx.shake(0.85);
-    this.fx.flash('#ff2d55', 0.5, 0.35);
+    this.sfx.play('glitch');
+    this.fx.shake(1);
+    this.fx.punch(0.16);
+    this.fx.kick((Math.random() - 0.5) * 0.09);
+    this.fx.flash('#ff2d55', 0.55, 0.35);
+    this.fx.glitch(1, 0.75);
+    this.fx.smear(1, 0.7);
+    this.fx.garble(16, 0.6);
+    this.setMood(null);
 
     var isRecord = this.store.setMax('best', this.score) && this.score > 0;
     this.best = this.store.get('best', 0);
@@ -215,6 +224,9 @@
 
   Shell.prototype.showOver = function () {
     this.state = 'over';
+    // 止まったままだと粒子が何秒も残り、その間キャンバスを描き続けることになる。
+    // 少しだけ時間を進めて余韻を消し、描画を止められる状態に持っていく。
+    this.timeScale = 0.5;
     this.overLock = performance.now() + 450; // 誤タップで即リトライしないように
     var lines = [['本日のスコア', this.score], ['本日のベスト', this.today], ['通算ベスト', this.best]];
     if (this.game.stats) lines = this.game.stats().concat(lines);
@@ -294,7 +306,18 @@
     // 粒子は完全には止めない（止まると死んで見える）
     var fxDt = this.state === 'pause' ? 0 : real * Math.max(this.timeScale, 0.15);
     this.fx.update(fxDt);
-    this.render();
+
+    // スコア画面で動くものが無くなったら描画を止める。
+    // 下のキャンバスが毎フレーム変わらなくなるぶん、
+    // スコアのカウントアップなど DOM 側の演出がなめらかになる。
+    if (this.state !== 'over' || this.fxBusy()) this.render();
+  };
+
+  Shell.prototype.fxBusy = function () {
+    var f = this.fx;
+    return !!(f.particles.length || f.rings.length || f.texts.length || f.hypes.length ||
+      f.flashes.length || f.strobe || f.trauma > 0.001 || f.glitchT > 0 || f.smearT > 0 ||
+      f.linesT > 0 || f.garbleT > 0 || Math.abs(f.zoom - 1) > 0.001 || Math.abs(f.rot) > 0.0005);
   };
 
   Shell.prototype.render = function () {
@@ -304,12 +327,23 @@
     ctx.fillRect(0, 0, w, h);
 
     ctx.save();
-    this.fx.applyShake(ctx);
+    this.fx.applyCamera(ctx, w, h);
     this.game.render(ctx, w, h);
     this.fx.drawParticles(ctx);
     ctx.restore();
 
     this.fx.drawOverlays(ctx, w, h);
+    this.fx.post(ctx, this.canvas, w, h, this.dpr);   // 残像・グリッチ
+  };
+
+  /**
+   * 画面全体の「気分」を切り替える（CSS 側のアニメーションを効かせる）。
+   * 例: shell.setMood('fever') / shell.setMood(null)
+   */
+  Shell.prototype.setMood = function (name) {
+    var cl = this.stage.classList;
+    ['mood-fever', 'mood-gravity', 'mood-hot'].forEach(function (c) { cl.remove(c); });
+    if (name) cl.add('mood-' + name);
   };
 
   /** 起動 */
