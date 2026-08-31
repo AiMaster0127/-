@@ -62,3 +62,82 @@ python3 -m http.server 8000
 
 または `index.html` をブラウザで直接開くだけでも表示できます。
 GitHub Pages を有効にすれば、そのまま公開も可能です。
+
+---
+
+# ドパゲーム
+
+同じリポジトリ内に、ミニゲーム置き場を同居させています。
+共通シェル（`/shell/`）＋ゲーム本体（`/games/<name>/`）の 2 層構成で、
+シェルを触らずにゲームだけを増やせます。
+
+```
+shell/                 … 全ドパゲーム共通のシェル（ゲーム非依存）
+  shell.css            … HUD・オーバーレイ・演出のスタイル
+  shell.js             … ループ / 入力 / スコア / ベスト / デイリーシード / 共有 / リトライ
+  fx.js                … パーティクル・画面シェイク・ポップテキスト
+  audio.js             … WebAudio 合成SE ＋ 速度連動テンポBGM（音源ファイル不要）
+games/dopadash/        … 第1弾：DOPA DASH（本体のみ）
+  index.html  game.js  manifest.webmanifest  sw.js  icon*.png/svg
+```
+
+## DOPA DASH ｜ 無限スコア・エンドレスランナー
+
+`/games/dopadash/` — 天井なしの無限スコア。1タップで即プレイ。
+
+- **無限加速** — `speed(d) = 430 × (1 + d/9000)^0.5`。上限なしで走るほど速くなり、
+  後半ほど 1 秒あたりの得点が伸びる。距離の関数なのでフレームレートに依存しない
+- **ニアミス＆コンボ** — 障害物のギリ回避で `PERFECT / GREAT / NICE` 判定。
+  倍率は `1 + 連鎖数 × 0.3` で上限なし。2.2 秒ニアミスが途切れると失効するので、攻め続けるほど伸びる
+- **無限に変わる世界** — 100 / 500 / 1,000 / 2,500 / 5,000 / 10,000 / 20,000m …（以降は倍々）でステージ変化。
+  7 種のパレットを巡回し、周回ごとに色相をずらすので世界は無限に増える
+- **加速の快感** — 速度に連動して BGM の BPM（118→270）・音の厚み・スピードライン・
+  パーティクル量・画面の締まりが同時に増していく
+- **自己ベスト更新の全画面演出** — 走行中にベストを超えた瞬間をシェルが検知し、
+  スローモー＋金フラッシュ＋紙吹雪＋ファンファーレで祝う（短尺動画のオチ用）
+- **デイリーシード** — 日本時間の日付から乱数列を生成。同じ日は全員同じ障害物パターンで競える
+  （リトライしてもパターンは変わらない）
+- **記録と共有** — 自己ベスト／今日のベストを `localStorage` に保存。
+  共有テキスト（例：`ドパゲーム DOPA DASH → 8,420m`）とコピー／シェアボタン付き
+- **PWA** — Service Worker で全アセットを precache。インストールすればオフラインでも遊べる
+
+### 操作
+
+| | |
+|---|---|
+| ジャンプ | タップ ／ スペース ／ クリック |
+| 高く跳ぶ | 長押し |
+| 2段ジャンプ | 空中でもう1回タップ |
+| サウンド切替 | 右上のボタン ／ `M` キー |
+
+### 遊び方（ローカル）
+
+Service Worker と `localStorage` を使うため、`file://` ではなく HTTP で開いてください。
+
+```bash
+python3 -m http.server 8000
+# → http://localhost:8000/games/dopadash/
+```
+
+### 新しいドパゲームを足すには
+
+`/shell/` は改変せず、`/games/<name>/` を追加してシェルに本体を渡すだけです。
+
+```js
+DopaShell.create({
+  id: 'mygame', width: 540, height: 960,
+  title: 'MY GAME', unit: 'pt',
+  shareText: s => `ドパゲーム MY GAME → ${s}pt`,
+  game: {
+    init(api) {}, start(api) {},
+    update(dt, api) { api.addScore(dt * 100); },
+    draw(g, api) {}, press(api) {}, release(api) {},
+    summary(api) { return '…'; }
+  }
+});
+```
+
+シェルが渡す `api` の主なもの：
+`addScore()` / `score` / `best` / `dailyBest` / `random()`・`range()`・`int()`・`pick()`・`weighted()`（デイリーシード連動）/
+`fx`（burst・ring・text・shake）/ `sfx` / `hud`（combo・mult・stage・speedMul）/
+`flash()` / `slow()` / `die()` / `dailyKey`

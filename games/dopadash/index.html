@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>DOPA DASH ｜ ドパゲーム</title>
+<meta name="description" content="天井なしの無限スコア・エンドレスランナー。ニアミスで倍率が伸び、走るほど世界が加速する。1タップで即プレイ。">
+<meta name="theme-color" content="#05060c">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DOPA DASH">
+<meta name="format-detection" content="telephone=no">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="DOPA DASH ｜ ドパゲーム">
+<meta property="og:description" content="天井なしの無限スコア。ギリ避けるほど伸びる。">
+<meta property="og:image" content="icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="../../shell/shell.css">
+<style>
+  /* 読み込み中の一瞬も真っ黒にしない（起動0秒の体感） */
+  html,body{ background:#05060c; }
+  #boot{
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    font:900 40px/1 system-ui,-apple-system,"Segoe UI",sans-serif; letter-spacing:-.03em;
+    color:#16e0ff; background:#05060c; z-index:9;
+    transition:opacity .25s ease;
+  }
+  #boot.gone{ opacity:0; pointer-events:none; }
+  noscript{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+            color:#fff; font:700 20px/1.7 system-ui,sans-serif; text-align:center; padding:24px; }
+</style>
+</head>
+<body>
+<div id="boot">DOPA&nbsp;DASH</div>
+<noscript>このゲームは JavaScript が必要です。ブラウザの設定でJavaScriptを有効にしてください。</noscript>
+
+<script src="../../shell/fx.js"></script>
+<script src="../../shell/audio.js"></script>
+<script src="../../shell/shell.js"></script>
+<script src="game.js"></script>
+<script>
+  // ゲームは即座に動き出しているので、起動幕はすぐに畳む
+  (function () {
+    var b = document.getElementById('boot');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        b.classList.add('gone');
+        setTimeout(function () { b.remove(); }, 300);
+      });
+    });
+  })();
+
+  // PWA オフライン
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+
+  // iOS のダブルタップズーム / ピンチを封じる（誤爆防止）
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+</script>
+</body>
+</html>

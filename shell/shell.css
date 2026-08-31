@@ -1,0 +1,344 @@
+/* =========================================================
+   ドパゲーム 共通シェル : shell.css
+   9:16 縦画面ファースト / 論理解像度 540x960 / 依存ゼロ
+   ========================================================= */
+
+:root{
+  --dopa-scale: 1;
+  --dopa-hot:  #ff2e63;
+  --dopa-cool: #16e0ff;
+  --dopa-gold: #ffd23f;
+  --dopa-ink:  #05060c;
+}
+
+*{ box-sizing: border-box; }
+html,body{ height:100%; margin:0; padding:0; }
+
+body.dopa-body{
+  background:
+    radial-gradient(120% 80% at 50% 40%, rgba(40,20,70,.55), rgba(5,6,12,0) 70%),
+    var(--dopa-ink);
+  color:#fff;
+  overflow:hidden;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+               "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  -webkit-user-select:none; user-select:none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  overscroll-behavior: none;
+  display:flex; align-items:center; justify-content:center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ---------- ステージ（9:16 レターボックス） ---------- */
+#dopa-stage{
+  position:relative;
+  overflow:hidden;
+  background:#05060c;
+  box-shadow: 0 0 90px rgba(0,0,0,.9);
+  isolation:isolate;
+}
+.dopa-shake{ position:absolute; inset:0; will-change: transform; }
+.dopa-canvas{
+  position:absolute; left:0; top:0; width:100%; height:100%;
+  display:block;
+}
+/* 540x960 論理レイヤ（HUD / オーバーレイ） */
+.dopa-layer{
+  position:absolute; left:0; top:0;
+  width:540px; height:960px;
+  transform-origin: 0 0;
+  transform: scale(var(--dopa-scale));
+  pointer-events:none;
+}
+
+/* 全画面フラッシュ */
+.dopa-flash{
+  position:absolute; inset:0; pointer-events:none;
+  mix-blend-mode: screen; opacity:0; background:#fff;
+}
+
+/* =========================================================
+   HUD
+   ========================================================= */
+.d-pace{
+  position:absolute; left:0; top:0; width:540px; height:6px;
+  background: rgba(255,255,255,.07);
+}
+.d-pace i{
+  display:block; height:100%; width:0%;
+  background: linear-gradient(90deg, var(--dopa-cool), var(--dopa-hot));
+  box-shadow: 0 0 14px rgba(255,46,99,.8);
+  transition: width .12s linear;
+}
+.d-pace.is-record i{
+  background: linear-gradient(90deg, #fff, var(--dopa-gold));
+  box-shadow: 0 0 22px var(--dopa-gold);
+}
+
+.d-topbar{
+  position:absolute; left:0; top:14px; width:540px;
+  display:flex; align-items:flex-start; justify-content:space-between;
+  padding: 0 22px;
+}
+.d-best{
+  font-size:22px; font-weight:800; letter-spacing:.06em;
+  color: rgba(255,255,255,.72);
+  text-shadow: 0 2px 10px rgba(0,0,0,.9), 0 0 3px rgba(5,6,12,.9), 1px 1px 0 rgba(5,6,12,.8);
+  font-variant-numeric: tabular-nums;
+}
+.d-best b{ color: var(--dopa-gold); font-weight:900; }
+.d-best.is-record{ color: var(--dopa-gold); }
+
+.d-mute{
+  pointer-events:auto;
+  width:52px; height:52px; border-radius:16px;
+  border:2px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.06);
+  color:#fff; font-size:24px; line-height:1;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; padding:0;
+  backdrop-filter: blur(6px);
+}
+.d-mute:active{ transform: scale(.9); }
+
+/* ---------- 巨大スコア ---------- */
+.d-scorewrap{
+  position:absolute; left:0; top:62px; width:540px;
+  display:flex; align-items:baseline; justify-content:center;
+  gap:6px;
+  will-change: transform;
+  transform-origin: 50% 30%;
+}
+.d-score{
+  font-size:132px; font-weight:900; line-height:.86;
+  letter-spacing:-0.045em;
+  font-variant-numeric: tabular-nums;
+  transform: skewX(-7deg);
+  color:#fff;
+  text-shadow:
+    0 0 26px rgba(22,224,255,.55),
+    0 0 60px rgba(255,46,99,.35),
+     3px  3px 0 rgba(5,6,12,.55), -3px  3px 0 rgba(5,6,12,.55),
+     3px -3px 0 rgba(5,6,12,.55), -3px -3px 0 rgba(5,6,12,.55),
+    0 8px 0 rgba(0,0,0,.4);
+}
+.d-score.sz-5{ font-size:112px; }
+.d-score.sz-6{ font-size:96px; }
+.d-score.sz-7{ font-size:82px; }
+.d-unit{
+  font-size:40px; font-weight:900; opacity:.85;
+  transform: skewX(-7deg); letter-spacing:-.02em;
+  text-shadow: 2px 2px 0 rgba(5,6,12,.6), -2px 2px 0 rgba(5,6,12,.6), 0 4px 0 rgba(0,0,0,.35);
+}
+.d-scorewrap.is-record .d-score{
+  color: var(--dopa-gold);
+  text-shadow: 0 0 30px var(--dopa-gold), 0 0 80px rgba(255,210,63,.6), 0 8px 0 rgba(0,0,0,.35);
+}
+
+/* ---------- コンボ ---------- */
+.d-combo{
+  position:absolute; left:0; top:214px; width:540px;
+  display:flex; flex-direction:column; align-items:center;
+  opacity:0; transform: translateY(-8px);
+  transition: opacity .12s ease, transform .12s ease;
+}
+.d-combo.on{ opacity:1; transform:none; }
+.d-combo .mult{
+  font-size:56px; font-weight:900; letter-spacing:-.03em;
+  transform: skewX(-7deg);
+  color: var(--dopa-hot);
+  text-shadow: 0 0 24px rgba(255,46,99,.8),
+     2px  2px 0 rgba(5,6,12,.7), -2px  2px 0 rgba(5,6,12,.7),
+     2px -2px 0 rgba(5,6,12,.7), -2px -2px 0 rgba(5,6,12,.7),
+    0 5px 0 rgba(0,0,0,.45);
+  font-variant-numeric: tabular-nums;
+}
+.d-combo .lbl{
+  margin-top:-2px;
+  font-size:18px; font-weight:800; letter-spacing:.28em;
+  color: rgba(255,255,255,.85);
+  text-shadow: 0 2px 8px rgba(0,0,0,.9), 1px 1px 0 rgba(5,6,12,.9);
+}
+.d-combo .bar{
+  margin-top:6px; width:150px; height:5px; border-radius:3px;
+  background: rgba(255,255,255,.15); overflow:hidden;
+}
+.d-combo .bar i{ display:block; height:100%; background:var(--dopa-hot); width:100%; }
+
+/* ---------- ステージ名 ---------- */
+.d-stage{
+  position:absolute; left:0; bottom:26px; width:540px; text-align:center;
+  font-size:19px; font-weight:800; letter-spacing:.3em;
+  color: rgba(255,255,255,.55);
+  text-shadow: 0 2px 10px rgba(0,0,0,.95), 1px 1px 0 rgba(5,6,12,.9);
+}
+.d-speed{
+  position:absolute; left:0; bottom:6px; width:540px; text-align:center;
+  font-size:15px; font-weight:700; letter-spacing:.18em;
+  color: rgba(255,255,255,.4);
+  text-shadow: 0 2px 8px rgba(0,0,0,.9), 1px 1px 0 rgba(5,6,12,.85);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   オーバーレイ共通
+   ========================================================= */
+.d-ov{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding: 0 40px;
+  opacity:0; visibility:hidden;
+  transition: opacity .18s ease;
+}
+.d-ov.on{ opacity:1; visibility:visible; }
+
+/* ---------- タイトル ---------- */
+#d-title{
+  background: linear-gradient(180deg, rgba(5,6,12,.15), rgba(5,6,12,.72) 60%, rgba(5,6,12,.9));
+}
+#d-title .logo{
+  font-size:104px; font-weight:900; line-height:.9; letter-spacing:-.05em;
+  transform: skewX(-8deg);
+  background: linear-gradient(180deg, #fff 40%, var(--dopa-cool) 65%, var(--dopa-hot));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter: drop-shadow(0 0 34px rgba(22,224,255,.5));
+}
+#d-title .sub{
+  margin-top:10px;
+  font-size:22px; font-weight:800; letter-spacing:.24em; color:rgba(255,255,255,.6);
+}
+#d-title .tapline{
+  margin-top:56px;
+  font-size:30px; font-weight:900; letter-spacing:.1em;
+  color:#fff; text-shadow:0 0 24px rgba(255,46,99,.7);
+  animation: d-pulse 1.05s ease-in-out infinite;
+}
+#d-title .hint{
+  margin-top:14px; font-size:17px; font-weight:700;
+  letter-spacing:.02em; color:rgba(255,255,255,.5);
+  line-height:1.85; text-shadow:0 2px 10px rgba(0,0,0,.9);
+}
+#d-title .seedline{
+  position:absolute; bottom:34px; left:0; width:100%;
+  font-size:15px; font-weight:700; letter-spacing:.14em; color:rgba(255,255,255,.32);
+}
+@keyframes d-pulse{ 0%,100%{ transform:scale(1); opacity:1 } 50%{ transform:scale(1.09); opacity:.72 } }
+
+/* ---------- ゲームオーバー ---------- */
+#d-over{ background: rgba(5,6,12,.82); backdrop-filter: blur(3px); }
+#d-over .dead{
+  font-size:30px; font-weight:900; letter-spacing:.4em;
+  color: var(--dopa-hot); text-shadow:0 0 26px rgba(255,46,99,.8);
+}
+#d-over .big{
+  margin-top:6px;
+  font-size:150px; font-weight:900; line-height:.9; letter-spacing:-.05em;
+  transform: skewX(-8deg);
+  font-variant-numeric: tabular-nums;
+  color:#fff;
+  text-shadow: 0 0 40px rgba(22,224,255,.5), 0 10px 0 rgba(0,0,0,.35);
+}
+#d-over .big.sz-6{ font-size:126px; }
+#d-over .big.sz-7{ font-size:104px; }
+#d-over .big .n{ font-variant-numeric: tabular-nums; }
+#d-over .big em{ font-style:normal; font-size:.34em; opacity:.7; margin-left:.04em; }
+#d-over.is-record .big{
+  color: var(--dopa-gold);
+  text-shadow: 0 0 46px var(--dopa-gold), 0 0 110px rgba(255,210,63,.55), 0 10px 0 rgba(0,0,0,.35);
+}
+#d-over .newrec{
+  margin-top:4px; font-size:34px; font-weight:900; letter-spacing:.16em;
+  color: var(--dopa-gold); text-shadow:0 0 28px var(--dopa-gold);
+  display:none;
+}
+#d-over.is-record .newrec{ display:block; animation: d-pop .5s cubic-bezier(.2,1.7,.4,1) both; }
+@keyframes d-pop{ from{ transform:scale(.4); opacity:0 } to{ transform:scale(1); opacity:1 } }
+
+#d-over .stats{
+  margin-top:26px; display:flex; gap:14px; width:100%; max-width:420px;
+}
+#d-over .stat{
+  flex:1; padding:14px 8px 12px; border-radius:18px;
+  background: rgba(255,255,255,.06);
+  border:2px solid rgba(255,255,255,.12);
+}
+#d-over .stat .k{ font-size:15px; font-weight:800; letter-spacing:.16em; color:rgba(255,255,255,.5); }
+#d-over .stat .v{
+  margin-top:4px; font-size:38px; font-weight:900; letter-spacing:-.03em;
+  font-variant-numeric: tabular-nums;
+}
+#d-over .stat.best .v{ color: var(--dopa-gold); }
+#d-over .stat.today .v{ color: var(--dopa-cool); }
+
+#d-over .detail{
+  margin-top:16px; font-size:17px; font-weight:700; letter-spacing:.06em;
+  color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums;
+}
+
+#d-over .sharebox{
+  margin-top:22px; width:100%; max-width:420px;
+  border-radius:16px; padding:13px 16px;
+  background: rgba(255,255,255,.05);
+  border:2px dashed rgba(255,255,255,.18);
+  font-size:18px; font-weight:800; color:rgba(255,255,255,.86);
+  white-space:pre-line; line-height:1.5;
+}
+#d-over .btns{ margin-top:14px; display:flex; gap:12px; width:100%; max-width:420px; }
+.d-btn{
+  pointer-events:auto;
+  flex:1; padding:16px 10px; border-radius:16px; border:0; cursor:pointer;
+  font-size:20px; font-weight:900; letter-spacing:.1em; color:#fff;
+  font-family:inherit;
+  background: rgba(255,255,255,.12);
+  border:2px solid rgba(255,255,255,.2);
+}
+.d-btn.primary{
+  background: linear-gradient(135deg, var(--dopa-hot), #ff7a3d);
+  border-color: rgba(255,255,255,.28);
+  box-shadow: 0 0 30px rgba(255,46,99,.5);
+}
+.d-btn:active{ transform: scale(.95); }
+.d-btn.done{ background: linear-gradient(135deg,#12c26a,#0aa4a0); }
+
+#d-over .retry{
+  margin-top:26px; font-size:26px; font-weight:900; letter-spacing:.12em;
+  color:#fff; opacity:0; text-shadow:0 0 22px rgba(22,224,255,.7);
+}
+#d-over.ready .retry{ opacity:1; animation: d-pulse 1.05s ease-in-out infinite; }
+
+/* ---------- 新記録の全画面演出 ---------- */
+#d-record{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  pointer-events:none; opacity:0;
+}
+#d-record.go{ animation: d-rec 1.5s cubic-bezier(.15,1.2,.3,1) both; }
+#d-record .txt{
+  font-size:88px; font-weight:900; letter-spacing:-.04em; line-height:.95;
+  transform: skewX(-8deg);
+  background: linear-gradient(180deg,#fff 35%, var(--dopa-gold) 70%, #ff9d2e);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter: drop-shadow(0 0 40px rgba(255,210,63,.9));
+}
+#d-record .txt small{ display:block; font-size:.32em; letter-spacing:.3em; color:#fff;
+  -webkit-text-fill-color:#fff; filter:none; margin-top:10px; }
+@keyframes d-rec{
+  0%   { opacity:0; transform: scale(.35) rotate(-9deg); }
+  22%  { opacity:1; transform: scale(1.16) rotate(2deg); }
+  38%  { transform: scale(1) rotate(0deg); }
+  74%  { opacity:1; transform: scale(1.03); }
+  100% { opacity:0; transform: scale(1.5); }
+}
+
+/* ---------- トースト ---------- */
+#d-toast{
+  position:absolute; left:0; bottom:120px; width:540px; text-align:center;
+  font-size:20px; font-weight:900; letter-spacing:.1em;
+  opacity:0; transition: opacity .2s ease;
+}
+#d-toast.on{ opacity:1; }
+
+@media (prefers-reduced-motion: reduce){
+  #d-title .tapline, #d-over.ready .retry{ animation:none; }
+}
