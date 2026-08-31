@@ -62,3 +62,10 @@ python3 -m http.server 8000
 
 または `index.html` をブラウザで直接開くだけでも表示できます。
 GitHub Pages を有効にすれば、そのまま公開も可能です。
+
+---
+
+## 同じリポジトリ内の別プロジェクト
+
+- [`dopagame/`](dopagame/) … ブラウザゲーム「ドパゲーム」第1弾 Snake（PWA・オフライン対応）。
+  詳細は [dopagame/README.md](dopagame/README.md) を参照。

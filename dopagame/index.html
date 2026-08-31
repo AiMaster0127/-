@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+<title>ドパゲーム Snake</title>
+<meta name="description" content="オフラインで遊べるブラウザゲーム「ドパゲーム」第1弾 Snake。重力モードとデイリーシード付き。">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ドパゲーム">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="shell/shell.css">
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- ステージ（9:16）。HUD や各画面の DOM はシェルが生成する -->
+  <div class="stage" id="stage">
+    <canvas id="game"></canvas>
+  </div>
+</div>
+
+<!-- 共通シェル -->
+<script src="shell/rng.js"></script>
+<script src="shell/storage.js"></script>
+<script src="shell/audio.js"></script>
+<script src="shell/fx.js"></script>
+<script src="shell/input.js"></script>
+<script src="shell/ui.js"></script>
+<script src="shell/core.js"></script>
+
+<!-- ゲーム本体（追加する場合はここに 1 行足すだけ） -->
+<script src="games/snake/snake.js"></script>
+
+<script>
+  // 起動（?game=xxx で別ゲームに切替できる）
+  Dopa.boot({ game: 'snake' });
+
+  // PWA: file:// では Service Worker が使えないので http(s) のときだけ登録する
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+/*!
+ * ドパゲーム シェル: shell.css
+ * 9:16 のステージを中央に固定し、その上に HUD と各画面を重ねる。
+ * サイズ指定はステージ幅（--stage-w、JS が更新）基準なので、
+ * スマホでも PC でも見た目の比率が完全に一致する。
+ */
+
+:root {
+  --bg: #05070d;
+  --ink: #eaf2ff;
+  --muted: #8ea3c4;
+  --accent: #3ddc97;
+  --accent-2: #a78bfa;
+  --danger: #ff4d6d;
+  --gold: #ffd166;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #131c31 0%, #05070d 60%),
+    var(--bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* 9:16 のステージ。縦画面ファースト、PC ではレターボックス表示 */
+.stage {
+  --stage-w: 360px;
+  --u: calc(var(--stage-w) / 100);
+  position: relative;
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
+  max-width: 520px;
+  max-height: calc(520px * 16 / 9);
+  overflow: hidden;
+  border-radius: min(18px, 4vw);
+  background: #070a12;
+  box-shadow: 0 0 0 1px rgba(120, 160, 220, 0.12), 0 30px 80px rgba(0, 0, 0, 0.6);
+  touch-action: none;
+  cursor: pointer;
+}
+
+@supports not (height: 100dvh) {
+  .stage { width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9)); }
+}
+
+canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------------- HUD ---------------- */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 5;            /* ミュートボタンは各画面より前に置いて常に押せるようにする */
+  pointer-events: none;
+  padding: calc(var(--u) * 3.5) calc(var(--u) * 4);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.5);
+}
+
+.hud-top { display: flex; align-items: flex-start; justify-content: space-between; }
+
+/* タイトル/ゲームオーバー表示中はスコア類を隠す（ミュートボタンだけ残す） */
+.hud-score, .hud-best, .grav { transition: opacity .18s ease; }
+.stage.overlay-on .hud-score,
+.stage.overlay-on .hud-best,
+.stage.overlay-on .grav { opacity: 0; }
+
+.hud-label {
+  display: block;
+  font-size: calc(var(--u) * 2.6);
+  letter-spacing: .22em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.hud-value {
+  display: block;
+  font-size: calc(var(--u) * 9);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 calc(var(--u) * .5) calc(var(--u) * 2) rgba(0, 0, 0, .6);
+}
+
+.hud-value.pop { animation: pop .22s ease-out; }
+@keyframes pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.28); color: var(--accent); }
+  100% { transform: scale(1); }
+}
+
+.hud-right { display: flex; align-items: center; gap: calc(var(--u) * 2.5); }
+.hud-best { text-align: right; }
+.hud-best-value {
+  font-size: calc(var(--u) * 4.2);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  opacity: .85;
+}
+
+.icon-btn {
+  pointer-events: auto;
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 11);
+  border-radius: 50%;
+  border: 1px solid rgba(150, 180, 230, .22);
+  background: rgba(12, 20, 36, .7);
+  color: var(--ink);
+  padding: calc(var(--u) * 2.6);
+  line-height: 0;
+  cursor: pointer;
+}
+.icon-btn.off { opacity: .5; }
+
+/* 重力ゲージ */
+.grav {
+  align-self: center;
+  width: calc(var(--u) * 46);
+  opacity: 0;
+  transform: translateY(calc(var(--u) * -1.5));
+  transition: opacity .18s ease, transform .18s ease;
+}
+.grav.on { opacity: 1; transform: none; }
+.grav-label {
+  display: block;
+  text-align: center;
+  font-size: calc(var(--u) * 2.9);
+  font-weight: 900;
+  letter-spacing: .18em;
+  color: #ddd2ff;
+  text-shadow: 0 0 calc(var(--u) * 2) rgba(167, 139, 250, .9);
+  animation: gravblink .7s steps(2, end) infinite;
+}
+@keyframes gravblink { 50% { opacity: .55; } }
+.grav-track {
+  margin-top: calc(var(--u) * 1);
+  height: calc(var(--u) * 1.6);
+  border-radius: 999px;
+  background: rgba(167, 139, 250, .22);
+  overflow: hidden;
+}
+.grav-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #a78bfa, #e9d5ff);
+}
+
+/* ---------------- 画面（タイトル / ポーズ / ゲームオーバー） ---------------- */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: calc(var(--u) * 7);
+  gap: calc(var(--u) * 2);
+  background: rgba(5, 8, 16, .66);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+.screen.show { display: flex; animation: fadein .22s ease-out both; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.brand {
+  font-size: calc(var(--u) * 4);
+  font-weight: 900;
+  letter-spacing: .3em;
+  color: var(--muted);
+}
+.game-title {
+  margin: calc(var(--u) * 1) 0 0;
+  font-size: calc(var(--u) * 15);
+  font-weight: 900;
+  letter-spacing: .06em;
+  line-height: 1;
+  background: linear-gradient(180deg, #ffffff, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(61, 220, 151, .35));
+}
+.seed-line {
+  font-size: calc(var(--u) * 3);
+  color: var(--muted);
+  letter-spacing: .12em;
+}
+.seed-line b { color: var(--accent-2); font-weight: 800; }
+
+.hint {
+  margin: 0;
+  font-size: calc(var(--u) * 3);
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.stat-row {
+  display: flex;
+  gap: calc(var(--u) * 5);
+  font-size: calc(var(--u) * 3.2);
+  color: var(--muted);
+}
+.stat-row b { color: var(--ink); font-weight: 800; }
+
+.btn {
+  pointer-events: auto;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform .08s ease, filter .15s ease;
+}
+.btn:active { transform: scale(.96); }
+.btn-primary {
+  margin-top: calc(var(--u) * 2);
+  padding: calc(var(--u) * 4) calc(var(--u) * 12);
+  font-size: calc(var(--u) * 5);
+  color: #05130d;
+  background: linear-gradient(180deg, #7cf7bd, var(--accent));
+  box-shadow: 0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(61, 220, 151, .35);
+}
+.btn-ghost {
+  padding: calc(var(--u) * 2.6) calc(var(--u) * 6);
+  font-size: calc(var(--u) * 3.2);
+  color: var(--ink);
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(160, 190, 235, .25);
+}
+.btn-ghost.done { background: rgba(61, 220, 151, .18); border-color: var(--accent); color: var(--accent); }
+
+.pause-title {
+  font-size: calc(var(--u) * 12);
+  font-weight: 900;
+  letter-spacing: .2em;
+}
+
+/* ---------------- ゲームオーバー: スコアを主役に ---------------- */
+
+.screen-over { background: rgba(4, 6, 12, .82); justify-content: center; }
+.over-card { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.2); width: 100%; }
+
+.over-label {
+  font-size: calc(var(--u) * 3.6);
+  font-weight: 800;
+  letter-spacing: .42em;
+  text-indent: .42em;
+  color: var(--muted);
+}
+
+/* 動画のオチで映えるデカスコア */
+.over-score {
+  font-size: calc(var(--u) * 38);
+  line-height: .92;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+  background: linear-gradient(180deg, #ffffff 30%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(61, 220, 151, .45));
+}
+.over-score.hit { animation: hit .4s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes hit {
+  0% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.over-badge {
+  display: none;
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 4);
+  border-radius: 999px;
+  font-size: calc(var(--u) * 3.4);
+  font-weight: 900;
+  letter-spacing: .16em;
+  color: #2a1a00;
+  background: linear-gradient(180deg, #ffe9a8, var(--gold));
+  box-shadow: 0 0 calc(var(--u) * 5) rgba(255, 209, 102, .55);
+}
+.over-badge.show { display: block; animation: badge .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes badge {
+  from { transform: scale(.4) rotate(-8deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.over-stats {
+  margin-top: calc(var(--u) * 2);
+  width: 100%;
+  max-width: calc(var(--u) * 74);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1);
+}
+.over-stats .stat {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(var(--u) * 3.2);
+  color: var(--muted);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2.5);
+  border-radius: calc(var(--u) * 2);
+  background: rgba(255, 255, 255, .04);
+}
+.over-stats .stat b { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.share {
+  margin-top: calc(var(--u) * 2.5);
+  width: 100%;
+  max-width: calc(var(--u) * 80);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+}
+.share-text {
+  width: 100%;
+  padding: calc(var(--u) * 2.6);
+  border-radius: calc(var(--u) * 2.5);
+  border: 1px dashed rgba(160, 190, 235, .3);
+  background: rgba(255, 255, 255, .05);
+  font-size: calc(var(--u) * 3.1);
+  line-height: 1.5;
+  white-space: pre-line;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.btn-retry { margin-top: calc(var(--u) * 3); }
+
+/* 演出を控えたいユーザー向け */
+@media (prefers-reduced-motion: reduce) {
+  .hud-value.pop, .over-score.hit, .over-badge.show, .grav-label, .screen.show { animation: none; }
+}
+
+/* 横向きの PC ではステージの周りに軽い枠を出す */
+@media (min-width: 900px) {
+  .stage { box-shadow: 0 0 0 1px rgba(120, 160, 220, .18), 0 40px 120px rgba(0, 0, 0, .75); }
+}
